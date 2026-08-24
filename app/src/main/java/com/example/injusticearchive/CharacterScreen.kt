@@ -1,5 +1,6 @@
 package com.example.injusticearchive
 
+import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -31,10 +33,16 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun CharacterCardView(character: CharacterCard) {
+    val context = LocalContext.current
     Box(
         modifier = Modifier
-            .size(width = 130.dp, height = 175.dp),
+            .size(width = 130.dp, height = 175.dp)
+            .clickable { val intent = Intent(context, CharacterDetailsActivity::class.java)
+                intent.putExtra("characterName", character.name)
+                intent.putExtra("characterVariant", character.variant)
+                       context.startActivity(intent)},
         contentAlignment = Alignment.Center
+
     ) {
         Image(
             painter = painterResource(character.imageResource), contentDescription = character.displayName(),
