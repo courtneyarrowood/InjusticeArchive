@@ -143,7 +143,7 @@ fun BreakthroughSection() {
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(goldLabel, fontStyle = FontStyle.Italic, fontWeight = FontWeight.SemiBold)
-            Text(displayGoldRotation.characters.joinToString(" | "))
+            Text(displayGoldRotation.characters.joinToString("\n"))
 
         }
 

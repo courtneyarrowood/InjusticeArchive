@@ -3,20 +3,25 @@ package com.example.injusticearchive
 import android.content.Context
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -24,7 +29,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,13 +40,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.util.Locale
+
+// Formats an XP number with comma separators, e.g. 20226 -> "20,226".
+private fun formatXP(value: Int): String = String.format(Locale.US, "%,d", value)
 
 @Composable
 fun CharacterDetailsScreen(character: CharacterCard, onBack: () -> Unit) {
@@ -57,10 +71,6 @@ fun CharacterDetailsScreen(character: CharacterCard, onBack: () -> Unit) {
 
     var selectedElite by remember(characterKey) {
         mutableStateOf(preferences.getString("${characterKey}_elite", "Normal") ?: "Normal")
-    }
-
-    var eliteMenuExpanded by remember {
-        mutableStateOf(false)
     }
 
     val eliteOptions = listOf(
@@ -81,10 +91,6 @@ fun CharacterDetailsScreen(character: CharacterCard, onBack: () -> Unit) {
         mutableStateOf(preferences.getInt("${characterKey}_level", 1))
     }
 
-    var levelMenuExpanded by remember {
-        mutableStateOf(false)
-    }
-
     var breakthroughCount by remember(characterKey) {
         mutableStateOf(
             preferences.getInt(
@@ -98,306 +104,686 @@ fun CharacterDetailsScreen(character: CharacterCard, onBack: () -> Unit) {
         mutableStateOf(false)
     }
 
+    var eliteMenuExpanded by remember {
+        mutableStateOf(false)
+    }
+
     val breakthroughOptions = (0..3).toList()
 
-    val levelOptions = if (selectedElite == "Elite X") {
-        (1..60).toList()
-    } else {
-        (1..50).toList()
-    }
+    // Elite VIII-X (and Levels 51-60) unlock only once BOTH level 50 and
+    // breakthrough 3/3 are reached. Below that, Normal-Elite VII are always
+    // selectable. Metal characters have no breakthrough gate at all.
+    val eliteAdvancedUnlocked = selectedLevel >= 50 && breakthroughCount >= 3
 
     val availableEliteOptions = if (character.tier == Tier.Metal) {
         eliteOptions
+    } else if (eliteAdvancedUnlocked) {
+        eliteOptions
     } else {
-        when (breakthroughCount) {
-            0 -> eliteOptions.take(8)
-            1 -> eliteOptions.take(9)
-            2 -> eliteOptions.take(10)
-            else -> eliteOptions
-        }
+        eliteOptions.take(8) // Normal through Elite VII
     }
 
+    val maxLevel = if (character.tier == Tier.Metal || eliteAdvancedUnlocked) 60 else 50
 
+    val currentEliteIndex = availableEliteOptions.indexOf(selectedElite).let { if (it == -1) 0 else it }
+    val nextElite = if (currentEliteIndex + 1 < availableEliteOptions.size) {
+        availableEliteOptions[currentEliteIndex + 1]
+    } else null
 
-    Scaffold(topBar = {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, 10.dp), verticalAlignment = Alignment.CenterVertically
-        ) {
-        }
-    }) { innerPadding ->
+    var selectedAbilityDialog by remember { mutableStateOf<Pair<String, String>?>(null) }
+
+    var levelEditDialogOpen by remember { mutableStateOf(false) }
+    var levelInputText by remember { mutableStateOf("") }
+
+    // XP is manually entered and tracked independently of Level -- it mirrors
+    // whatever the real game shows and is never auto-calculated or reset.
+    var currentXP by remember(characterKey) {
+        mutableStateOf(preferences.getInt("${characterKey}_currentXP", 0))
+    }
+    // Level 60 is the true cap and has no "next level" entry in the table --
+    // treat it as maxed (500,000 / 500,000) per the known cap value.
+    val xpToNextLevel = if (selectedLevel >= 60) 500_000 else (levelXPTable[selectedLevel] ?: 500_000)
+
+    var xpEditDialogOpen by remember { mutableStateOf(false) }
+    var xpInputText by remember { mutableStateOf("") }
+
+    // ---- Theme constants ----
+    val screenBackground = Color(0xFF121214)
+    val panelBackground = Color(0xFF2A2A30)
+    val panelBackgroundLight = Color(0xFF38383F)
+    val labelColor = Color(0xFFAFAFBA)
+    val nextTierColor = Color(0xFFC7A6FF)
+    val progressTrackColor = Color(0xFF1B1B1F)
+    val accentGradient = Brush.horizontalGradient(
+        listOf(Color(0xFFFFA726), Color(0xFFFF7043))
+    )
+    val cornerRadius = 12.dp
+
+    Scaffold(containerColor = screenBackground) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .background(screenBackground)
                 .padding(innerPadding)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Image(
                     painter = painterResource(character.imageResource),
                     contentDescription = character.displayName(),
                     modifier = Modifier
-                        .width(180.dp)
+                        .width(160.dp)
                         .fillMaxHeight(),
                     contentScale = ContentScale.Fit
                 )
+
+                // ---- Center info panel (fixed, no scrolling) ----
                 Column(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .background(Color.DarkGray)
-                        .padding(10.dp)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(1.dp)
-                )
-                {
-                    Text(
-                        text = character.displayName(),
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        .clip(RoundedCornerShape(cornerRadius))
+                        .background(panelBackground)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(5.dp)
+                            .background(accentGradient)
                     )
-                    TextButton(onClick = {
-                        val newOwnedValue = !isOwned
-                        isOwned = newOwnedValue
 
-
-                        preferences.edit()
-                            .putBoolean(
-                                "${characterKey}_owned",
-                                newOwnedValue
-                            ).apply()
-                    }
+                    Column(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalArrangement = Arrangement.SpaceEvenly
                     ) {
-                        Text(
-                            text = if (isOwned)
-                                "Owned: Yes"
-                            else "Owned: No", color = Color.White
-                        )
-                    }
-
-                    Box {
-                        TextButton(
-                            onClick = {
-                                eliteMenuExpanded = true
-                            },
-                            enabled = isOwned,
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
-                        ) {
+                        // Variant (small) + name (bold), one compact block
+                        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                            if (character.variant != null) {
+                                Text(
+                                    text = character.variant,
+                                    color = labelColor,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
                             Text(
-                                text = "Elite: $selectedElite",
-                                color = if (isOwned) Color.White else Color.LightGray
+                                text = character.name,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp,
+                                color = Color.White
                             )
                         }
 
+                        // ---- XP (left, tap to edit) + Level (right, tap to edit) ----
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.Bottom
+                            ) {
+                                Column(
+                                    modifier = Modifier.clickable(
+                                        enabled = isOwned && selectedLevel < 60
+                                    ) {
+                                        xpInputText = currentXP.toString()
+                                        xpEditDialogOpen = true
+                                    }
+                                ) {
+                                    Text(
+                                        text = "XP",
+                                        color = labelColor,
+                                        fontSize = 9.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    Text(
+                                        text = if (selectedLevel >= 60) {
+                                            "500,000 / 500,000"
+                                        } else {
+                                            "${formatXP(currentXP)} / ${formatXP(xpToNextLevel)}"
+                                        },
+                                        color = if (isOwned) Color.White else Color.LightGray,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 12.sp
+                                    )
+                                }
 
-                        DropdownMenu(
-                            expanded = eliteMenuExpanded,
-                            onDismissRequest = { eliteMenuExpanded = false }
-                        ) {
-                            availableEliteOptions.forEach { elite ->
-                                DropdownMenuItem(
-                                    text = { Text(elite) },
-                                    onClick = {
-                                        selectedElite = elite
-                                        preferences.edit()
-                                            .putString("${characterKey}_elite", elite).apply()
-                                        eliteMenuExpanded = false
+                                Column(
+                                    horizontalAlignment = Alignment.End,
+                                    modifier = Modifier.clickable(enabled = isOwned) {
+                                        levelInputText = selectedLevel.toString()
+                                        levelEditDialogOpen = true
+                                    }
+                                ) {
+                                    Text(
+                                        text = "LEVEL",
+                                        color = labelColor,
+                                        fontSize = 9.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    Text(
+                                        text = "$selectedLevel",
+                                        color = if (isOwned) Color.White else Color.LightGray,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 15.sp
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(3.dp))
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(6.dp)
+                                    .clip(RoundedCornerShape(3.dp))
+                                    .background(progressTrackColor)
+                            ) {
+                                val progress = if (selectedLevel >= 60) {
+                                    1f
+                                } else {
+                                    (currentXP.toFloat() / xpToNextLevel.toFloat()).coerceIn(0f, 1f)
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth(progress)
+                                        .height(6.dp)
+                                        .clip(RoundedCornerShape(3.dp))
+                                        .background(accentGradient)
+                                )
+                            }
+                        }
 
-                                        if (elite != "Elite X" && selectedLevel > 50) {
-                                            selectedLevel = 50
-                                            preferences.edit()
-                                                .putInt("${characterKey}_level", 50).apply()
+                        // ---- Rank + Promote ----
+                        Column {
+                            Text(
+                                text = "RANK",
+                                color = labelColor,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box {
+                                    Column(
+                                        modifier = Modifier.clickable(enabled = isOwned) {
+                                            eliteMenuExpanded = true
+                                        }
+                                    ) {
+                                        Text(
+                                            text = selectedElite.uppercase(),
+                                            color = if (isOwned) Color.White else Color.LightGray,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 13.sp
+                                        )
+                                    }
+                                    DropdownMenu(
+                                        expanded = eliteMenuExpanded,
+                                        onDismissRequest = { eliteMenuExpanded = false }
+                                    ) {
+                                        availableEliteOptions.forEach { elite ->
+                                            DropdownMenuItem(
+                                                text = { Text(elite) },
+                                                onClick = {
+                                                    selectedElite = elite
+                                                    preferences.edit()
+                                                        .putString("${characterKey}_elite", elite)
+                                                        .apply()
+                                                    eliteMenuExpanded = false
+                                                }
+                                            )
                                         }
                                     }
-                                )
-                            }
-                        }
-                    }
-
-                    Box {
-                        TextButton(
-                            onClick = {
-                                levelMenuExpanded = true
-                            },
-                            enabled = isOwned,
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
-                        ) {
-                            Text(
-                                text = "Current Level: $selectedLevel",
-                                color = if (isOwned) Color.White else Color.LightGray
-                            )
-                        }
-
-                        DropdownMenu(
-                            expanded = levelMenuExpanded,
-                            onDismissRequest = {
-                                levelMenuExpanded = false
-                            }
-                        ) {
-                            levelOptions.forEach { level ->
-                                DropdownMenuItem(
-                                    text = { Text("Level $level") },
+                                }
+                                Button(
                                     onClick = {
-                                        selectedLevel = level
-
-                                        preferences.edit()
-                                            .putInt("${characterKey}_level", level).apply()
-                                        levelMenuExpanded = false
-                                    }
-                                )
+                                        nextElite?.let { promoted ->
+                                            selectedElite = promoted
+                                            preferences.edit()
+                                                .putString("${characterKey}_elite", promoted)
+                                                .apply()
+                                        }
+                                    },
+                                    enabled = isOwned && nextElite != null,
+                                    shape = RoundedCornerShape(6.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = Color(0xFFD8D3C5),
+                                        contentColor = Color.Black
+                                    )
+                                ) {
+                                    Text(
+                                        text = if (nextElite != null) "PROMOTE" else "MAX",
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
                             }
                         }
-                    }
 
-                    if (character.tier != Tier.Metal) {
-                        Box {
-                            TextButton(
-                                onClick = {
-                                    breakthroughMenuExpanded = true
-                                },
-                                enabled = isOwned,
-                                contentPadding = PaddingValues(
-                                    horizontal = 8.dp,
-                                    vertical = 0.dp
-                                )
+                        // ---- 2x2 grid: Breakthrough | Owned  //  Obtain Method | (blank) ----
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            // Breakthrough (was Damage)
+                            Column(modifier = Modifier.weight(1f)) {
+                                Box(modifier = Modifier.fillMaxWidth()) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable(enabled = isOwned && character.tier != Tier.Metal) {
+                                                breakthroughMenuExpanded = true
+                                            }
+                                    ) {
+                                        Text(
+                                            text = "BREAKTHROUGH",
+                                            color = labelColor,
+                                            fontSize = 8.sp,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        Text(
+                                            text = if (character.tier == Tier.Metal) "N/A" else "$breakthroughCount / 3",
+                                            color = if (isOwned) Color.White else Color.LightGray,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 12.sp
+                                        )
+                                    }
+
+                                    DropdownMenu(
+                                        expanded = breakthroughMenuExpanded,
+                                        onDismissRequest = { breakthroughMenuExpanded = false }
+                                    ) {
+                                        breakthroughOptions.forEach { count ->
+                                            DropdownMenuItem(
+                                                text = { Text("$count / 3") },
+                                                onClick = {
+                                                    breakthroughCount = count
+
+                                                    val nowUnlocked = character.tier == Tier.Metal ||
+                                                            (selectedLevel >= 50 && count >= 3)
+
+                                                    val selectedEliteIndex = eliteOptions.indexOf(selectedElite)
+
+                                                    if (!nowUnlocked && selectedEliteIndex > 7) {
+                                                        val correctedElite = eliteOptions[7]
+                                                        selectedElite = correctedElite
+                                                        preferences.edit()
+                                                            .putString("${characterKey}_elite", correctedElite)
+                                                            .apply()
+                                                    }
+
+                                                    preferences.edit()
+                                                        .putInt("${characterKey}_breakthroughs", count)
+                                                        .apply()
+
+                                                    breakthroughMenuExpanded = false
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Owned (was Health)
+                            Column(modifier = Modifier.weight(1f)) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            val newOwnedValue = !isOwned
+                                            isOwned = newOwnedValue
+                                            preferences.edit()
+                                                .putBoolean("${characterKey}_owned", newOwnedValue)
+                                                .apply()
+                                        }
+                                ) {
+                                    Text(
+                                        text = "OWNED",
+                                        color = labelColor,
+                                        fontSize = 8.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    Text(
+                                        text = if (isOwned) "Yes" else "No",
+                                        color = Color.White,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 12.sp
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(2.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            // Obtain Method (was Crit Chance)
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clickable {
+                                        selectedAbilityDialog = "Obtain Method" to
+                                                character.obtainMethod.joinToString(separator = " | ")
+                                    }
                             ) {
                                 Text(
-                                    text = "Breakthrough Completed: $breakthroughCount / 3",
-                                    color = if (isOwned) Color.White else Color.LightGray
+                                    text = "OBTAIN METHOD",
+                                    color = labelColor,
+                                    fontSize = 8.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    text = character.obtainMethod.joinToString(separator = " | "),
+                                    color = Color.White,
+                                    fontSize = 10.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
+                            // (was Crit Damage) -- intentionally blank
+                            Column(modifier = Modifier.weight(1f)) {}
+                        }
+                    }
+                }
 
-                            DropdownMenu(
-                                expanded = breakthroughMenuExpanded,
-                                onDismissRequest = {
-                                    breakthroughMenuExpanded = false
+                // ---- Right side: Support Enhancements + Gear Slots (both as visual slot boxes) ----
+                Column(
+                    modifier = Modifier
+                        .width(190.dp)
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(cornerRadius))
+                        .background(panelBackgroundLight)
+                        .padding(10.dp),
+                    verticalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    Column {
+                        Text(
+                            text = "SUPPORT ENHANCEMENTS",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 10.sp,
+                            color = Color.White
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        val supportEnhancements = getSupportEnhancements(character)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            if (supportEnhancements != null) {
+                                listOf(
+                                    supportEnhancements.healthRes,
+                                    supportEnhancements.damageRes,
+                                    supportEnhancements.energyRes
+                                ).forEach { resId ->
+                                    Image(
+                                        painter = painterResource(resId),
+                                        contentDescription = null,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .aspectRatio(0.65f)
+                                            .clip(RoundedCornerShape(6.dp)),
+                                        contentScale = ContentScale.Crop
+                                    )
                                 }
-                            ) {
-                                breakthroughOptions.forEach { count ->
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text("$count / 3")
-                                        },
-                                        onClick = {
-                                            breakthroughCount = count
-
-                                            val maxEliteIndex = when (count) {
-                                                0 -> 7
-                                                1 -> 8
-                                                2 -> 9
-                                                else -> 10
-                                            }
-
-                                            val selectedEliteIndex =
-                                                eliteOptions.indexOf(selectedElite)
-
-                                            if (selectedEliteIndex > maxEliteIndex) {
-                                                val correctedElite =
-                                                    eliteOptions[maxEliteIndex]
-
-                                                selectedElite = correctedElite
-
-                                                preferences.edit()
-                                                    .putString(
-                                                        "${characterKey}_elite",
-                                                        correctedElite
-                                                    )
-                                                    .apply()
-                                            }
-
-                                            preferences.edit()
-                                                .putInt(
-                                                    "${characterKey}_breakthroughs",
-                                                    count
-                                                )
-                                                .apply()
-
-                                            breakthroughMenuExpanded = false
-                                        }
+                            } else {
+                                repeat(3) {
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .aspectRatio(0.65f)
+                                            .clip(RoundedCornerShape(6.dp))
+                                            .border(1.dp, labelColor, RoundedCornerShape(6.dp))
                                     )
                                 }
                             }
                         }
                     }
 
-                    Text(
-                        text = "Obtain Method: ${
-                            character.obtainMethod.joinToString(separator = " | ")
-                        }",
-                        color = Color.White
-                    )
-                }
-
-
-                Column(
-                    modifier = Modifier
-                        .width(220.dp)
-                        .fillMaxHeight()
-                        .background(Color.Gray)
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                )
-                {
-                    Text(text = "Gear Slots", fontWeight = FontWeight.Bold, color = Color.White)
-
-                    Text("Gear Slot 1: Unlocked", color = Color.White)
-                    Text("Gear Slot 2: Locked", color = Color.White)
-                    Text("Gear Slot 3: Locked", color = Color.White)
-                }
-            }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(95.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            )
-            {
-                val abilityTiles = listOf(
-                    "Passive Ability" to character.passiveName,
-                    "Special 1" to character.speacial1Name,
-                    "Special 2" to character.special2Name,
-                    "Supermove" to character.supermoveName
-                )
-                abilityTiles.forEach { (abilityType, abilityName) ->
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .background(Color.DarkGray)
-                            .padding(12.dp)
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                    Column {
+                        Text(
+                            text = "GEAR SLOTS",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 10.sp,
+                            color = Color.White
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Text(
-                                text = abilityType,
-                                color = Color.White,
-                                modifier = Modifier.fillMaxWidth(),
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center
-                            )
-                            Text(text = abilityName, color = Color.White,
-                                modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .aspectRatio(0.65f)
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .border(1.dp, Color(0xFFFFB74D), RoundedCornerShape(6.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(text = "OPEN", color = Color(0xFFFFB74D), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            }
+                            repeat(2) {
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .aspectRatio(0.65f)
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .border(1.dp, labelColor, RoundedCornerShape(6.dp)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(text = "LOCKED", color = labelColor, fontSize = 8.sp, fontWeight = FontWeight.SemiBold)
+                                }
+                            }
                         }
                     }
                 }
             }
-            Button(onClick = onBack, modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp), colors = ButtonDefaults.buttonColors(containerColor = Color.LightGray, contentColor = Color.Black)) {
-                Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
 
-                Spacer(modifier = Modifier.width(5.dp))
-                Text("Back")
+            // ---- Ability tiles ----
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(70.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                val abilityTiles = listOf(
+                    "Passive Ability" to (character.passiveName to character.passiveDescription),
+                    "Special 1" to (character.speacial1Name to character.special1Description),
+                    "Special 2" to (character.special2Name to character.special2Description),
+                    "Supermove" to (character.supermoveName to character.supermoveDescription)
+                )
+                abilityTiles.forEach { (abilityType, nameAndDescription) ->
+                    val (abilityName, abilityDescription) = nameAndDescription
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clip(RoundedCornerShape(cornerRadius))
+                            .background(panelBackground)
+                            .clickable {
+                                val displayDescription = abilityDescription.ifBlank { "Description coming soon." }
+                                selectedAbilityDialog = "$abilityType: $abilityName" to displayDescription
+                            }
+                            .padding(8.dp)
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = abilityType.uppercase(),
+                                color = labelColor,
+                                modifier = Modifier.fillMaxWidth(),
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.Center
+                            )
+                            Text(
+                                text = abilityName,
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp,
+                                modifier = Modifier.fillMaxWidth(),
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+                }
+            }
+
+            // ---- Small in-game-style back button, bottom-left ----
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color(0xFFD8D3C5))
+                    .clickable(onClick = onBack),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = Color.Black,
+                    modifier = Modifier.size(18.dp)
+                )
             }
         }
+    }
+
+    // ---- Ability description dialog ----
+    selectedAbilityDialog?.let { (title, description) ->
+        AlertDialog(
+            onDismissRequest = { selectedAbilityDialog = null },
+            title = { Text(title) },
+            text = { Text(description) },
+            confirmButton = {
+                TextButton(onClick = { selectedAbilityDialog = null }) {
+                    Text("Close")
+                }
+            }
+        )
+    }
+
+    // ---- Level edit dialog ----
+    if (levelEditDialogOpen) {
+        AlertDialog(
+            onDismissRequest = { levelEditDialogOpen = false },
+            title = { Text("Set Level") },
+            text = {
+                Column {
+                    Text("Enter a level between 1 and $maxLevel")
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = levelInputText,
+                        onValueChange = { newValue ->
+                            if (newValue.all { it.isDigit() }) {
+                                levelInputText = newValue
+                            }
+                        },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val parsed = levelInputText.toIntOrNull()
+                    if (parsed != null) {
+                        val clamped = parsed.coerceIn(1, maxLevel)
+                        selectedLevel = clamped
+                        preferences.edit()
+                            .putInt("${characterKey}_level", clamped)
+                            .apply()
+
+                        val nowUnlocked = character.tier == Tier.Metal ||
+                                (clamped >= 50 && breakthroughCount >= 3)
+                        val selectedEliteIndex = eliteOptions.indexOf(selectedElite)
+                        if (!nowUnlocked && selectedEliteIndex > 7) {
+                            val correctedElite = eliteOptions[7]
+                            selectedElite = correctedElite
+                            preferences.edit()
+                                .putString("${characterKey}_elite", correctedElite)
+                                .apply()
+                        }
+
+                        // currentXP never resets on Level change (it's manually
+                        // tracked, not derived) -- but it must stay below the
+                        // new level's XP-to-next-level cap, so clamp only if
+                        // the existing value is now out of range.
+                        val newXpCap = if (clamped >= 60) 500_000 else (levelXPTable[clamped] ?: 500_000)
+                        if (currentXP >= newXpCap) {
+                            val correctedXP = (newXpCap - 1).coerceAtLeast(0)
+                            currentXP = correctedXP
+                            preferences.edit()
+                                .putInt("${characterKey}_currentXP", correctedXP)
+                                .apply()
+                        }
+                    }
+                    levelEditDialogOpen = false
+                }) {
+                    Text("Save")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { levelEditDialogOpen = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    // ---- XP edit dialog ----
+    if (xpEditDialogOpen) {
+        val xpUpperBound = (xpToNextLevel - 1).coerceAtLeast(0)
+        AlertDialog(
+            onDismissRequest = { xpEditDialogOpen = false },
+            title = { Text("Set XP") },
+            text = {
+                Column {
+                    Text("Enter XP between 0 and ${formatXP(xpUpperBound)}")
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = xpInputText,
+                        onValueChange = { newValue ->
+                            if (newValue.all { it.isDigit() }) {
+                                xpInputText = newValue
+                            }
+                        },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val parsed = xpInputText.toIntOrNull()
+                    if (parsed != null) {
+                        val clamped = parsed.coerceIn(0, xpUpperBound)
+                        currentXP = clamped
+                        preferences.edit()
+                            .putInt("${characterKey}_currentXP", clamped)
+                            .apply()
+                    }
+                    xpEditDialogOpen = false
+                }) {
+                    Text("Save")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { xpEditDialogOpen = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 }
