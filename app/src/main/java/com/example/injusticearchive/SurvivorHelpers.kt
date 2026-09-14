@@ -19,6 +19,37 @@ fun getCurrentSurvivor(now: LocalDateTime): SurvivorRotation {
 
 }
 
+// Searches forward through the survivor schedule (with wraparound, each
+// step = one 2-week block) for the next time this exact set comes up.
+// Returns the block offset to pass into survivorDateRangeFromOffset().
+// 0 means the current block.
+fun nextSurvivorOffsetFor(rotation: SurvivorRotation, now: LocalDateTime): Int {
+    val currentRotation = getCurrentSurvivor(now)
+    val currentIndex = survivorSchedule.indexOf(currentRotation)
+
+    for (offset in 0 until survivorSchedule.size) {
+        val candidateIndex = (currentIndex + offset) % survivorSchedule.size
+        if (survivorSchedule[candidateIndex] == rotation) {
+            return offset
+        }
+    }
+    return 0
+}
+
+// Same idea, searching backward for this set's most recent past block.
+// Returns a negative offset (e.g. -1 means "the block before this one").
+fun previousSurvivorOffsetFor(rotation: SurvivorRotation, now: LocalDateTime): Int {
+    val currentRotation = getCurrentSurvivor(now)
+    val currentIndex = survivorSchedule.indexOf(currentRotation)
+
+    for (offset in 1..survivorSchedule.size) {
+        val candidateIndex = ((currentIndex - offset) % survivorSchedule.size + survivorSchedule.size) % survivorSchedule.size
+        if (survivorSchedule[candidateIndex] == rotation) {
+            return -offset
+        }
+    }
+    return 0
+}
 
 fun survivorDateRange(index: Int): String {
     val anchorIndex = 0

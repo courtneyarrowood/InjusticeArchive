@@ -17,6 +17,37 @@ fun getCurrentPhantomZone(now: LocalDateTime): PhantomZoneRotation {
     return phantomZoneSchedule[currentIndex]
 }
 
+// Searches forward through the phantom zone schedule (with wraparound, each
+// step = one 2-week block) for the next time this exact status comes up.
+// Returns the block offset to pass into phantomZoneDateRangeFromOffset().
+// 0 means the current block.
+fun nextPhantomZoneOffsetFor(rotation: PhantomZoneRotation, now: LocalDateTime): Int {
+    val currentRotation = getCurrentPhantomZone(now)
+    val currentIndex = phantomZoneSchedule.indexOf(currentRotation)
+
+    for (offset in 0 until phantomZoneSchedule.size) {
+        val candidateIndex = (currentIndex + offset) % phantomZoneSchedule.size
+        if (phantomZoneSchedule[candidateIndex] == rotation) {
+            return offset
+        }
+    }
+    return 0
+}
+
+// Same idea, searching backward for this status's most recent past block.
+// Returns a negative offset (e.g. -1 means "the block before this one").
+fun previousPhantomZoneOffsetFor(rotation: PhantomZoneRotation, now: LocalDateTime): Int {
+    val currentRotation = getCurrentPhantomZone(now)
+    val currentIndex = phantomZoneSchedule.indexOf(currentRotation)
+
+    for (offset in 1..phantomZoneSchedule.size) {
+        val candidateIndex = ((currentIndex - offset) % phantomZoneSchedule.size + phantomZoneSchedule.size) % phantomZoneSchedule.size
+        if (phantomZoneSchedule[candidateIndex] == rotation) {
+            return -offset
+        }
+    }
+    return 0
+}
 fun phantomZoneDateRange(index: Int): String {
     val anchorIndex = 1
     val anchorStart = LocalDateTime.of(2026,7,2, 18,0)

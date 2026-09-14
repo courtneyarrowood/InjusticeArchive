@@ -7,7 +7,7 @@ import java.util.Locale
 
 
 fun getCurrentOnlineBattle(now: LocalDateTime): OnlineBattleRotation {
-    val anchorIndex = 27
+    val anchorIndex = 29
     val anchorStart = LocalDateTime.of(2026, 6, 24, 18, 0)
 
     val hoursSinceAnchor = ChronoUnit.HOURS.between(anchorStart, now)
@@ -20,7 +20,7 @@ fun getCurrentOnlineBattle(now: LocalDateTime): OnlineBattleRotation {
 }
 
 fun onlineBattleDateRange(index: Int): String {
-    val anchorIndex = 27
+    val anchorIndex = 29
     val anchorStart = LocalDateTime.of(2026,6,25, 18,0)
     val weeksFromAnchor = index - anchorIndex
     val start = anchorStart.plusWeeks(weeksFromAnchor.toLong())
@@ -52,4 +52,35 @@ fun onlineBattleDateRangeFromOffset(offset: Int): String {
     } else {
         return "${startMonth} ${start.dayOfMonth} ${start.year} - ${endMonth} ${end.dayOfMonth}, ${end.year}"
     }
+}
+
+// Searches forward through the online battle schedule (with wraparound) for
+// the next time this exact item comes up. Returns the week offset to pass
+// into onlineBattleDateRangeFromOffset(). 0 means this week.
+fun nextOnlineBattleOffsetFor(rotation: OnlineBattleRotation, now: LocalDateTime): Int {
+    val currentRotation = getCurrentOnlineBattle(now)
+    val currentIndex = onlineBattleSchedule.indexOf(currentRotation)
+
+    for (offset in 0 until onlineBattleSchedule.size) {
+        val candidateIndex = (currentIndex + offset) % onlineBattleSchedule.size
+        if (onlineBattleSchedule[candidateIndex] == rotation) {
+            return offset
+        }
+    }
+    return 0
+}
+
+// Same idea, searching backward for this item's most recent past appearance.
+// Returns a negative offset (e.g. -1 means "last week").
+fun previousOnlineBattleOffsetFor(rotation: OnlineBattleRotation, now: LocalDateTime): Int {
+    val currentRotation = getCurrentOnlineBattle(now)
+    val currentIndex = onlineBattleSchedule.indexOf(currentRotation)
+
+    for (offset in 1..onlineBattleSchedule.size) {
+        val candidateIndex = ((currentIndex - offset) % onlineBattleSchedule.size + onlineBattleSchedule.size) % onlineBattleSchedule.size
+        if (onlineBattleSchedule[candidateIndex] == rotation) {
+            return -offset
+        }
+    }
+    return 0
 }

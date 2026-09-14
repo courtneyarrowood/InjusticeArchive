@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import com.example.injusticearchive.ui.theme.InjusticeArchiveTheme
 
 
 class MainActivity : ComponentActivity() {
@@ -25,7 +26,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            InjusticeArchiveApp()
+            InjusticeArchiveTheme {
+                InjusticeArchiveApp()
+            }
         }
     }
 }
@@ -62,11 +65,11 @@ fun InjusticeArchiveApp() {
 
                 "Schedule" ->
                     when (selectedSchedulePage) {
-                    "Challenge" -> ChallengeScheduleScreen(onBack = {selectedSchedulePage = null})
-                    "Breakthrough" -> BreakthroughScheduleScreen(onBack = {selectedSchedulePage = null})
-                    "Phantom Zone" -> PhantomZoneScheduleScreen(onBack = {selectedSchedulePage = null})
-                    "Online Battle" -> OnlineBattleScheduleScreen(onBack = {selectedSchedulePage = null})
-                    "Survivor" -> SurvivorScheduleScreen(onBack = {selectedSchedulePage = null})
+                        "Challenge" -> ChallengeScheduleScreen(onBack = {selectedSchedulePage = null})
+                        "Breakthrough" -> BreakthroughScheduleScreen(onBack = {selectedSchedulePage = null})
+                        "Phantom Zone" -> PhantomZoneScheduleScreen(onBack = {selectedSchedulePage = null})
+                        "Online Battle" -> OnlineBattleScheduleScreen(onBack = {selectedSchedulePage = null})
+                        "Survivor" -> SurvivorScheduleScreen(onBack = {selectedSchedulePage = null})
                         else -> ScheduleScreen(onChallengeClick = {selectedSchedulePage = "Challenge"},
                             onBreakthroughClick = {selectedSchedulePage = "Breakthrough"},
                             onPhantomZoneClick = { selectedSchedulePage = "Phantom Zone" },

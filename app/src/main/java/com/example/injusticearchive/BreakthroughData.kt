@@ -11,27 +11,27 @@ val breakthroughSchedule = listOf(
 data class GoldBreakthroughRotation(val characters: List<String>)
 
 val goldBreakthroughRotation = listOf(
-    GoldBreakthroughRotation(listOf("Superman", "Raven", "The Arkham Knight")),
+    GoldBreakthroughRotation(listOf("Raven", "Superman", "The Arkham Knight")),
 
-    GoldBreakthroughRotation(listOf("Harley Quinn", "Killer Croc", "Martian Manhunter")),
+    GoldBreakthroughRotation(listOf("Killer Croc", "Harley Quinn", "Martian Manhunter")),
 
-    GoldBreakthroughRotation(listOf("Hawkgirl", "Green Lantern", "Lobo")),
+    GoldBreakthroughRotation(listOf("Green Lantern","Hawkgirl", "Lobo")),
 
-    GoldBreakthroughRotation(listOf("Lex Luthor", "Batman", "Doomsday")),
+    GoldBreakthroughRotation(listOf("Batman", "Doomsday", "Lex Luthor")),
 
-    GoldBreakthroughRotation(listOf("Bane", "Killer Frost", "Ares")),
+    GoldBreakthroughRotation(listOf("Ares", "Bane", "Killer Frost")),
 
-    GoldBreakthroughRotation(listOf("Sinestro", "Green Arrow", "Scorpion")),
+    GoldBreakthroughRotation(listOf("Green Arrow", "Scorpion", "Sinestro")),
 
-    GoldBreakthroughRotation(listOf("The Joker", "Nightwing", "Darkseid")),
+    GoldBreakthroughRotation(listOf("Darkseid", "Nightwing", "The Joker")),
 
-    GoldBreakthroughRotation(listOf("Zod", "Aquaman", "Shazam")),
+    GoldBreakthroughRotation(listOf("Aquaman", "Shazam", "Zod")),
 
     GoldBreakthroughRotation(listOf("Catwoman", "Deathstroke", "Raven")),
 
-    GoldBreakthroughRotation(listOf("Cyborg", "Batgirl", "Black Adam")),
+    GoldBreakthroughRotation(listOf("Batgirl", "Black Adam", "Cyborg")),
 
-    GoldBreakthroughRotation(listOf("Deadshot", "Wonder Woman", "Static")),
+    GoldBreakthroughRotation(listOf("Deadshot", "Static", "Wonder Woman")),
 
-    GoldBreakthroughRotation(listOf("Zatanna", "The Flash", "Solomon Grundy")),
+    GoldBreakthroughRotation(listOf("Solomon Grundy", "The Flash","Zatanna")),
 )

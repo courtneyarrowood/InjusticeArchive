@@ -215,7 +215,7 @@ val allCharacters = listOf(
     // -------------------------------------------- METAL CHARACTERS ---------------------------------------- //
     CharacterCard("Black Adam", "New 52", Tier.Metal, imageResource = R.drawable.black_adam_new_52, listOf("Phantom Zone", "Nth Metal Pack", "Nth Metal Pro Pack", "Nth Metal Ultimate Pack")),
     CharacterCard("Catwoman", "Batman Ninja", Tier.Metal, imageResource = R.drawable.catwoman_batman_ninja, listOf("Phantom Zone", "Nth Metal Pack", "Nth Metal Pro Pack", "Nth Metal Ultimate Pack")),
-    CharacterCard("Nightwing", "New 52", Tier.Metal, imageResource = R.drawable.nightwing_batman_ninja, listOf("Phantom Zone", "Nth Metal Pack", "Nth Metal Pro Pack", "Nth Metal Ultimate Pack")),
+    CharacterCard("Nightwing", "Batman Ninja", Tier.Metal, imageResource = R.drawable.nightwing_batman_ninja, listOf("Phantom Zone", "Nth Metal Pack", "Nth Metal Pro Pack", "Nth Metal Ultimate Pack")),
     CharacterCard("Shazam", "New 52", Tier.Metal, imageResource = R.drawable.shazam_new_52, listOf("Phantom Zone", "Nth Metal Pack", "Nth Metal Pro Pack", "Nth Metal Ultimate Pack")),
     CharacterCard("The Batman Who Laughs", null, Tier.Metal, imageResource = R.drawable.the_batman_who_laughs, listOf("Phantom Zone", "Nth Metal Pack", "Nth Metal Pro Pack", "Nth Metal Ultimate Pack")),
     CharacterCard("The Merciless", null, Tier.Metal, imageResource = R.drawable.the_merciless, listOf("Phantom Zone", "Nth Metal Pack", "Nth Metal Pro Pack", "Nth Metal Ultimate Pack")),
