@@ -53,6 +53,7 @@ private val supportEnhancementFamilyAliases: Map<String, String> = mapOf(
     "Batman Beyond" to "Batman",
     "The Merciless" to "Ares",
     "The Batman Who Laughs" to "The Joker",
+    "Wally West" to "The Flash",
 )
 
 fun supportEnhancementFamily(character: CharacterCard): String {

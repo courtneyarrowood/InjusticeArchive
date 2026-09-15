@@ -18,6 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import com.example.injusticearchive.ui.theme.InjusticeArchiveTheme
 
 
@@ -41,11 +43,19 @@ fun InjusticeArchiveApp() {
     Scaffold(
         bottomBar = {
             NavigationBar {
-                listOf("Home", "Characters", "Schedule").forEach { tab ->
+                listOf("Home", "Characters", "Schedule", "Gear", "Search", "Obtain").forEach { tab ->
                     NavigationBarItem(
                         selected = selectedTab == tab,
                         onClick = { selectedTab = tab },
-                        label = { Text(tab) },
+                        label = {
+                            Text(
+                                text = tab,
+                                fontSize = 10.sp,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
                         icon = { Text("") }
                     )
                 }
@@ -77,6 +87,13 @@ fun InjusticeArchiveApp() {
                             onSurvivorClick = {selectedSchedulePage = "Survivor"},
                         )
                     }
+
+                "Gear" -> GearScreen()
+
+                "Search" -> SearchScreen()
+
+                "Obtain" -> ObtainMethodScreen()
+
                 else -> "Injustice Archive"
             }
         }

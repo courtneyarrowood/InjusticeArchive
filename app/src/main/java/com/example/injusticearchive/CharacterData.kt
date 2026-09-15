@@ -1,7 +1,7 @@
 package com.example.injusticearchive
 
 
-data class CharacterCard(val name: String, val variant: String?, val tier: Tier, val imageResource: Int, val obtainMethod: List<String> = emptyList(), val passiveName: String = "Unknown", val speacial1Name: String = "Unknown", val special2Name: String = "Unknown", val supermoveName: String = "Unknown", val passiveDescription: String = "", val special1Description: String = "", val special2Description: String = "", val supermoveDescription: String = "")
+data class CharacterCard(val name: String, val variant: String?, val tier: Tier, val imageResource: Int, val obtainMethod: List<String> = emptyList(), val passiveName: String = "Unknown", val special1Name: String = "Unknown", val special2Name: String = "Unknown", val supermoveName: String = "Unknown", val passiveDescription: String = "", val special1Description: String = "", val special2Description: String = "", val supermoveDescription: String = "")
 
 enum class Tier {
     Bronze,

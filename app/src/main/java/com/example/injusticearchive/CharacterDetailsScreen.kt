@@ -49,7 +49,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Locale
@@ -369,7 +368,7 @@ fun CharacterDetailsScreen(character: CharacterCard, onBack: () -> Unit) {
                             }
                         }
 
-                        // ---- 2x2 grid: Breakthrough | Owned  //  Obtain Method | (blank) ----
+                        // ---- Breakthrough | Owned ----
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -460,39 +459,6 @@ fun CharacterDetailsScreen(character: CharacterCard, onBack: () -> Unit) {
                                     )
                                 }
                             }
-                        }
-
-                        Spacer(modifier = Modifier.height(2.dp))
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            // Obtain Method (was Crit Chance)
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clickable {
-                                        selectedAbilityDialog = "Obtain Method" to
-                                                character.obtainMethod.joinToString(separator = " | ")
-                                    }
-                            ) {
-                                Text(
-                                    text = "OBTAIN METHOD",
-                                    color = labelColor,
-                                    fontSize = 8.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Text(
-                                    text = character.obtainMethod.joinToString(separator = " | "),
-                                    color = Color.White,
-                                    fontSize = 10.sp,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            // (was Crit Damage) -- intentionally blank
-                            Column(modifier = Modifier.weight(1f)) {}
                         }
                     }
                 }
@@ -598,7 +564,7 @@ fun CharacterDetailsScreen(character: CharacterCard, onBack: () -> Unit) {
             ) {
                 val abilityTiles = listOf(
                     "Passive Ability" to (character.passiveName to character.passiveDescription),
-                    "Special 1" to (character.speacial1Name to character.special1Description),
+                    "Special 1" to (character.special1Name to character.special1Description),
                     "Special 2" to (character.special2Name to character.special2Description),
                     "Supermove" to (character.supermoveName to character.supermoveDescription)
                 )
