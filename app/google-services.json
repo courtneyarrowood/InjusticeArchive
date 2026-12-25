@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "767364299998",
+    "project_id": "injusticearchive-bd899",
+    "storage_bucket": "injusticearchive-bd899.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:767364299998:android:25f46313ffdc67d03dd64f",
+        "android_client_info": {
+          "package_name": "com.example.injusticearchive"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "767364299998-fmj1epl8bugdg5nphs46maifbf9ehj9u.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.injusticearchive",
+            "certificate_hash": "91eeca89e104cbf1baa4750d16f1d72b8b9dfa4c"
+          }
+        },
+        {
+          "client_id": "767364299998-8nceptuc0kqv5jh6qv1366rq5i54kvqu.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCA1isejyFJE63OQfiAD1zSBVF5PsGnx7I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "767364299998-8nceptuc0kqv5jh6qv1366rq5i54kvqu.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

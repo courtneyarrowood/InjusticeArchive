@@ -3,7 +3,7 @@ package com.example.injusticearchive
 
 data class OnlineBattleRotation(val reward: String, val imageResource: Int)
 
-val onlineBattleSchedule = listOf(
+val localOnlineBattleSchedule = listOf(
     OnlineBattleRotation("Gloves of Azrael", imageResource = R.drawable.gloves_of_azrael),
     OnlineBattleRotation("Blackest Night Superman", imageResource = R.drawable.superman_blackest_night),
     OnlineBattleRotation("Cloak", imageResource = R.drawable.cloak),
@@ -39,3 +39,6 @@ val onlineBattleSchedule = listOf(
     OnlineBattleRotation("Rebirth Wally West", imageResource = R.drawable.wally_west_rebirth),
 
     )
+
+val onlineBattleSchedule: List<OnlineBattleRotation>
+    get() = OnlineBattleConfigStore.current.rotation

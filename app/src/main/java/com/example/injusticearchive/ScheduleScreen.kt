@@ -1,5 +1,6 @@
 package com.example.injusticearchive
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -22,7 +23,6 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,9 +38,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.time.DayOfWeek
 import java.time.LocalDateTime
 import java.time.format.TextStyle
-import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 // ------------------- SCHEDULE TAB (dark, tappable accent cards) ------------------- //
@@ -53,6 +53,7 @@ private val PhantomZoneAccent = Color(0xFF64B5F6)
 private val BreakthroughAccent = Color(0xFFFFD54F)
 private val OnlineBattleAccent = Color(0xFF4DD0E1)
 private val SurvivorAccent = Color(0xFFEF5350)
+private val SignInBonusAccent = Color(0xFFFFA726)
 
 private val ScheduleTitleColor = Color.White
 private val ScheduleSubtitleColor = Color(0xFFC7C7D1)
@@ -97,7 +98,14 @@ fun ScheduleTappableCard(
 }
 
 @Composable
-fun ScheduleScreen(onChallengeClick: () -> Unit, onBreakthroughClick: () -> Unit, onPhantomZoneClick: () -> Unit, onOnlineBattleClick: () -> Unit, onSurvivorClick: () -> Unit) {
+fun ScheduleScreen(
+    onChallengeClick: () -> Unit,
+    onBreakthroughClick: () -> Unit,
+    onPhantomZoneClick: () -> Unit,
+    onOnlineBattleClick: () -> Unit,
+    onSurvivorClick: () -> Unit,
+    onSignInBonusClick: () -> Unit
+) {
     Column(modifier = Modifier
         .fillMaxSize()
         .background(ScheduleBackground)
@@ -117,6 +125,9 @@ fun ScheduleScreen(onChallengeClick: () -> Unit, onBreakthroughClick: () -> Unit
         Spacer(modifier = Modifier.height(12.dp))
 
         ScheduleSurvivorSection(onSurvivorClick = onSurvivorClick)
+        Spacer(modifier = Modifier.height(12.dp))
+
+        ScheduleSignInBonusSection(onSignInBonusClick = onSignInBonusClick)
     }
 }
 
@@ -180,14 +191,32 @@ fun ScheduleSurvivorSection(onSurvivorClick: () -> Unit) {
     }
 }
 
+@Composable
+fun ScheduleSignInBonusSection(onSignInBonusClick: () -> Unit) {
+    ScheduleTappableCard(accentColor = SignInBonusAccent, onClick = onSignInBonusClick) {
+        Text(
+            text = "Sign-In Bonus",
+            color = ScheduleTitleColor,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 16.sp
+        )
+    }
+}
+
 
 
 // ------------- CHALLENGE SCREEN & HELPER FUNCTIONS ------------- //
 
 @Composable
 fun ChallengeScheduleScreen(onBack: () -> Unit) {
-    val uniqueChallengeCharacters = remember { challengeSchedule.map { it.character }.distinct() }
+    BackHandler(onBack = onBack)
+    val uniqueChallengeCharacters = ChallengeConfigStore.current.rotation
+        .map { it.character }
+        .distinct()
     var selectedCharacter by remember { mutableStateOf<CharacterCard?>(null) }
+    // Created BEFORE the early return below so it outlives the list leaving the screen --
+    // that's what lets the list reopen at the same spot after backing out of a character.
+    val listScrollState = rememberScrollState()
 
     val currentSelection = selectedCharacter
     if (currentSelection != null) {
@@ -202,7 +231,7 @@ fun ChallengeScheduleScreen(onBack: () -> Unit) {
         .fillMaxSize()
         .background(ScheduleBackground)
         .padding(16.dp)
-        .verticalScroll(rememberScrollState())) {
+        .verticalScroll(listScrollState)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
@@ -263,11 +292,23 @@ fun ChallengeScheduleScreen(onBack: () -> Unit) {
 
 @Composable
 fun ChallengeCharacterDetailScreen(character: CharacterCard, onBack: () -> Unit) {
-    Column(modifier = Modifier
-        .fillMaxSize()
-        .background(ScheduleBackground)
-        .padding(16.dp)
-        .verticalScroll(rememberScrollState())) {
+
+    var showBattleDetails by remember { mutableStateOf(false) }
+    BackHandler(onBack = onBack)
+    if (showBattleDetails) {
+        CharacterChallengeBattleScreen(
+            character = character,
+            onBack = { showBattleDetails = false })
+        return
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(ScheduleBackground)
+            .padding(16.dp)
+            .verticalScroll(rememberScrollState())
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
@@ -319,8 +360,11 @@ fun ChallengeCharacterDetailScreen(character: CharacterCard, onBack: () -> Unit)
             )
             Spacer(modifier = Modifier.height(16.dp))
 
-            val pastOffset = remember(character) { previousChallengeOffsetFor(character, LocalDateTime.now()) }
-            val nextOffset = remember(character) { nextChallengeOffsetFor(character, LocalDateTime.now()) }
+            val now = LocalDateTime.now()
+
+            val pastOffset = previousChallengeOffsetFor(character, now)
+
+            val nextOffset = nextChallengeOffsetFor(character, now)
 
             Text(
                 text = "PAST APPEARANCE",
@@ -339,7 +383,7 @@ fun ChallengeCharacterDetailScreen(character: CharacterCard, onBack: () -> Unit)
                     .padding(12.dp)
             ) {
                 Text(
-                    text = challengeDateRangeFromOffset(pastOffset),
+                    text = challengeDateRangeFromOffset(pastOffset, now = now),
                     color = ScheduleTitleColor,
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp
@@ -370,20 +414,25 @@ fun ChallengeCharacterDetailScreen(character: CharacterCard, onBack: () -> Unit)
                     fontSize = 11.sp
                 )
                 Text(
-                    text = challengeDateRangeFromOffset(nextOffset),
+                    text = challengeDateRangeFromOffset(nextOffset, now = now),
                     color = ScheduleTitleColor,
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp
                 )
             }
+            CharacterChallengeBattleInfo(character, onOpen = { showBattleDetails = true })
         }
     }
 }
 
+
 // ------------- BREAKTHROUGH SCREEN & HELPER FUNCTIONS ------------- //
 @Composable
 fun BreakthroughScheduleScreen(onBack: () -> Unit) {
-    val uniqueGoldRotations = remember { goldBreakthroughRotation.distinct() }
+    BackHandler(onBack = onBack)
+    val config = BreakthroughConfigStore.current
+
+    val uniqueGoldRotations = config.rotation.distinct()
     var selectedRotation by remember { mutableStateOf<GoldBreakthroughRotation?>(null) }
 
     val currentSelection = selectedRotation
@@ -423,11 +472,35 @@ fun BreakthroughScheduleScreen(onBack: () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            listOf(
-                Triple("Bronze", "Mon, Wed", ScheduleSubtitleColor),
-                Triple("Silver", "Tue, Thu", ScheduleSubtitleColor),
-                Triple("Gold", "Fri-Sun", BreakthroughAccent)
-            ).forEach { (tier, days, color) ->
+            listOf("Bronze", "Silver", "Gold").map { tier ->
+
+                val assignedDays = DayOfWeek.values().filter { day ->
+                    config.dailyTiers[day] == tier
+                }
+
+                val days = when {
+                    assignedDays.isEmpty() -> "None"
+
+                    assignedDays == listOf(
+                        DayOfWeek.FRIDAY,
+                        DayOfWeek.SATURDAY,
+                        DayOfWeek.SUNDAY
+                    ) -> "Fri-Sun"
+
+                    else -> assignedDays.joinToString(", ") {
+                        it.getDisplayName(TextStyle.SHORT, Locale.US)
+                    }
+                }
+
+                val color = if (tier == "Gold") {
+                    BreakthroughAccent
+                } else {
+                    ScheduleSubtitleColor
+                }
+
+                Triple(tier, days, color)
+
+            }.forEach { (tier, days, color) ->
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -505,6 +578,7 @@ fun BreakthroughScheduleScreen(onBack: () -> Unit) {
 
 @Composable
 fun GoldRotationDetailScreen(rotation: GoldBreakthroughRotation, onBack: () -> Unit) {
+    BackHandler(onBack = onBack)
     val rotationCharacters = rotation.characters.mapNotNull { characterName ->
         allCharacters.firstOrNull {
             it.name == characterName && it.tier == Tier.Gold && it.variant == null
@@ -512,8 +586,11 @@ fun GoldRotationDetailScreen(rotation: GoldBreakthroughRotation, onBack: () -> U
             it.name == characterName && it.tier == Tier.Gold
         }
     }
-    val pastOffset = remember(rotation) { previousGoldRotationOffsetFor(rotation, LocalDateTime.now()) }
-    val nextOffset = remember(rotation) { nextGoldRotationOffsetFor(rotation, LocalDateTime.now()) }
+    val now = LocalDateTime.now()
+
+    val pastOffset = previousGoldRotationOffsetFor(rotation, now)
+
+    val nextOffset = nextGoldRotationOffsetFor(rotation, now)
 
     Column(modifier = Modifier
         .fillMaxSize()
@@ -596,7 +673,7 @@ fun GoldRotationDetailScreen(rotation: GoldBreakthroughRotation, onBack: () -> U
                     .padding(12.dp)
             ) {
                 Text(
-                    text = goldRotationDateRangeFromOffset(pastOffset),
+                    text = goldRotationDateRangeFromOffset(pastOffset, now = now),
                     color = ScheduleTitleColor,
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp
@@ -641,7 +718,8 @@ fun GoldRotationDetailScreen(rotation: GoldBreakthroughRotation, onBack: () -> U
 
 @Composable
 fun PhantomZoneScheduleScreen(onBack: () -> Unit) {
-    val uniquePhantomZoneStates = remember { phantomZoneSchedule.distinct() }
+    BackHandler(onBack = onBack)
+    val uniquePhantomZoneStates = phantomZoneSchedule.distinct()
     var selectedState by remember { mutableStateOf<PhantomZoneRotation?>(null) }
 
     val currentSelection = selectedState
@@ -718,8 +796,12 @@ fun PhantomZoneScheduleScreen(onBack: () -> Unit) {
 
 @Composable
 fun PhantomZoneDetailScreen(rotation: PhantomZoneRotation, onBack: () -> Unit) {
-    val pastOffset = remember(rotation) { previousPhantomZoneOffsetFor(rotation, LocalDateTime.now()) }
-    val nextOffset = remember(rotation) { nextPhantomZoneOffsetFor(rotation, LocalDateTime.now()) }
+    BackHandler(onBack = onBack)
+    val now = LocalDateTime.now()
+
+    val pastOffset = previousPhantomZoneOffsetFor(rotation, now)
+
+    val nextOffset = nextPhantomZoneOffsetFor(rotation, now)
 
     Column(modifier = Modifier
         .fillMaxSize()
@@ -794,7 +876,7 @@ fun PhantomZoneDetailScreen(rotation: PhantomZoneRotation, onBack: () -> Unit) {
                     .padding(12.dp)
             ) {
                 Text(
-                    text = phantomZoneDateRangeFromOffset(pastOffset),
+                    text = phantomZoneDateRangeFromOffset(pastOffset, now = now),
                     color = ScheduleTitleColor,
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp
@@ -825,7 +907,7 @@ fun PhantomZoneDetailScreen(rotation: PhantomZoneRotation, onBack: () -> Unit) {
                     fontSize = 11.sp
                 )
                 Text(
-                    text = phantomZoneDateRangeFromOffset(nextOffset),
+                    text = phantomZoneDateRangeFromOffset(nextOffset, now = now),
                     color = ScheduleTitleColor,
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp
@@ -840,7 +922,9 @@ fun PhantomZoneDetailScreen(rotation: PhantomZoneRotation, onBack: () -> Unit) {
 
 @Composable
 fun OnlineBattleScheduleScreen(onBack: () -> Unit) {
-    val uniqueOnlineBattles = remember { onlineBattleSchedule.distinct() }
+    BackHandler(onBack = onBack)
+    val uniqueOnlineBattles = OnlineBattleConfigStore.current.rotation
+        .distinct()
     var selectedBattle by remember { mutableStateOf<OnlineBattleRotation?>(null) }
 
     val currentSelection = selectedBattle
@@ -917,8 +1001,12 @@ fun OnlineBattleScheduleScreen(onBack: () -> Unit) {
 
 @Composable
 fun OnlineBattleDetailScreen(rotation: OnlineBattleRotation, onBack: () -> Unit) {
-    val pastOffset = remember(rotation) { previousOnlineBattleOffsetFor(rotation, LocalDateTime.now()) }
-    val nextOffset = remember(rotation) { nextOnlineBattleOffsetFor(rotation, LocalDateTime.now()) }
+    BackHandler(onBack = onBack)
+    val now = LocalDateTime.now()
+
+    val pastOffset = previousOnlineBattleOffsetFor(rotation, now)
+
+    val nextOffset = nextOnlineBattleOffsetFor(rotation, now)
 
     Column(modifier = Modifier
         .fillMaxSize()
@@ -993,7 +1081,7 @@ fun OnlineBattleDetailScreen(rotation: OnlineBattleRotation, onBack: () -> Unit)
                     .padding(12.dp)
             ) {
                 Text(
-                    text = onlineBattleDateRangeFromOffset(pastOffset),
+                    text = onlineBattleDateRangeFromOffset(pastOffset, now = now),
                     color = ScheduleTitleColor,
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp
@@ -1024,7 +1112,7 @@ fun OnlineBattleDetailScreen(rotation: OnlineBattleRotation, onBack: () -> Unit)
                     fontSize = 11.sp
                 )
                 Text(
-                    text = onlineBattleDateRangeFromOffset(nextOffset),
+                    text = onlineBattleDateRangeFromOffset(nextOffset, now = now),
                     color = ScheduleTitleColor,
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp
@@ -1038,7 +1126,9 @@ fun OnlineBattleDetailScreen(rotation: OnlineBattleRotation, onBack: () -> Unit)
 
 @Composable
 fun SurvivorScheduleScreen(onBack: () -> Unit) {
-    val uniqueSurvivorSets = remember { survivorSchedule.distinct() }
+    BackHandler(onBack = onBack)
+    val uniqueSurvivorSets = SurvivorConfigStore.current.rotation
+        .distinct()
     var selectedSet by remember { mutableStateOf<SurvivorRotation?>(null) }
 
     val currentSelection = selectedSet
@@ -1115,8 +1205,12 @@ fun SurvivorScheduleScreen(onBack: () -> Unit) {
 
 @Composable
 fun SurvivorDetailScreen(rotation: SurvivorRotation, onBack: () -> Unit) {
-    val pastOffset = remember(rotation) { previousSurvivorOffsetFor(rotation, LocalDateTime.now()) }
-    val nextOffset = remember(rotation) { nextSurvivorOffsetFor(rotation, LocalDateTime.now()) }
+    BackHandler(onBack = onBack)
+    val now = LocalDateTime.now()
+
+    val pastOffset = previousSurvivorOffsetFor(rotation, now)
+
+    val nextOffset = nextSurvivorOffsetFor(rotation, now)
 
     Column(modifier = Modifier
         .fillMaxSize()
@@ -1191,7 +1285,7 @@ fun SurvivorDetailScreen(rotation: SurvivorRotation, onBack: () -> Unit) {
                     .padding(12.dp)
             ) {
                 Text(
-                    text = survivorDateRangeFromOffset(pastOffset),
+                    text = survivorDateRangeFromOffset(pastOffset, now = now),
                     color = ScheduleTitleColor,
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp
@@ -1222,7 +1316,7 @@ fun SurvivorDetailScreen(rotation: SurvivorRotation, onBack: () -> Unit) {
                     fontSize = 11.sp
                 )
                 Text(
-                    text = survivorDateRangeFromOffset(nextOffset),
+                    text = survivorDateRangeFromOffset(nextOffset, now = now),
                     color = ScheduleTitleColor,
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp
@@ -1232,20 +1326,133 @@ fun SurvivorDetailScreen(rotation: SurvivorRotation, onBack: () -> Unit) {
     }
 }
 
-fun survivorDateRangeFromOffset(offset: Int): String {
-    val anchorStart = LocalDateTime.of(2026,6,24,8,0)
-    val now = LocalDateTime.now()
-    val hoursSinceAnchor = ChronoUnit.HOURS.between(anchorStart, now)
-    val blocksSinceAnchor = hoursSinceAnchor / 336
+// ------------- SIGN-IN BONUS SCREEN ------------- //
+// Not a rotation like the sections above -- a fixed 80-day sequence, so there's no
+// past/next-offset date math here, just a plain scrollable list of every day.
 
-    val start = anchorStart.plusDays((blocksSinceAnchor + offset) * 14)
-    val end = start.plusDays(14).minusMinutes(1)
-    val startMonth = start.month.getDisplayName(TextStyle.FULL, Locale.US)
-    val endMonth = end.month.getDisplayName(TextStyle.FULL, Locale.US)
+@Composable
+fun SignInBonusScheduleScreen(onBack: () -> Unit) {
+    BackHandler(onBack = onBack)
+    Column(modifier = Modifier
+        .fillMaxSize()
+        .background(ScheduleBackground)
+        .padding(16.dp)
+        .verticalScroll(rememberScrollState())) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                contentDescription = "Back",
+                tint = ScheduleSubtitleColor,
+                modifier = Modifier
+                    .clickable(onClick = onBack)
+                    .padding(4.dp)
+            )
+            Text(
+                text = "Sign-In Bonus",
+                color = ScheduleTitleColor,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 17.sp
+            )
+        }
 
-    if (start.year == end.year) {
-        return "${startMonth} ${start.dayOfMonth} - ${endMonth} ${end.dayOfMonth}, ${end.year}"
-    } else {
-        return "${startMonth} ${start.dayOfMonth} ${start.year} - ${endMonth} ${end.dayOfMonth}, ${end.year}"
+        Spacer(modifier = Modifier.height(16.dp))
+
+        signInBonusSchedule.forEach { bonusDay ->
+            if (bonusDay.day != 1 && (bonusDay.day - 1) % 10 == 0) {
+                HorizontalDivider(
+                    color = ScheduleSubtitleColor.copy(alpha = 0.15f),
+                    modifier = Modifier.padding(vertical = 6.dp)
+                )
+            }
+
+            if (bonusDay.currency == null) {
+                val character = signInBonusCharacterFor(bonusDay.day)
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(ScheduleCardBackground)
+                        .border(1.dp, SignInBonusAccent.copy(alpha = 0.4f), RoundedCornerShape(10.dp))
+                        .padding(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "DAY ${bonusDay.day}",
+                        color = SignInBonusAccent,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 11.sp,
+                        modifier = Modifier.width(60.dp)
+                    )
+                    if (character != null) {
+                        Image(
+                            painter = painterResource(character.imageResource),
+                            contentDescription = character.displayName(),
+                            modifier = Modifier
+                                .width(32.dp)
+                                .height(42.dp)
+                                .clip(RoundedCornerShape(6.dp)),
+                            contentScale = ContentScale.Fit
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = character.displayName(),
+                            color = ScheduleTitleColor,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 13.sp
+                        )
+                    } else {
+                        Text(
+                            text = "Not entered yet",
+                            color = ScheduleSubtitleColor,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 13.sp
+                        )
+                    }
+                }
+            } else {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(ScheduleCardBackground)
+                        .padding(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "DAY ${bonusDay.day}",
+                        color = ScheduleSubtitleColor,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 11.sp,
+                        modifier = Modifier.width(60.dp)
+                    )
+                    val currency = bonusDay.currency
+                    if (currency?.iconRes != null) {
+                        Image(
+                            painter = painterResource(currency.iconRes),
+                            contentDescription = currency.label,
+                            modifier = Modifier.width(20.dp).height(20.dp),
+                            contentScale = ContentScale.Fit
+                        )
+                    } else {
+                        Column(
+                            modifier = Modifier
+                                .width(20.dp)
+                                .height(20.dp)
+                                .clip(RoundedCornerShape(4.dp))
+                                .background(ScheduleSubtitleColor.copy(alpha = 0.15f))
+                        ) {}
+                    }
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = bonusDay.amountText ?: "",
+                        color = ScheduleTitleColor,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 13.sp
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+        }
     }
 }

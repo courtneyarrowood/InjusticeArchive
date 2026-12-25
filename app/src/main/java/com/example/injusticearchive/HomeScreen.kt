@@ -219,7 +219,10 @@ fun BreakthroughSection() {
             )
             SectionLabel(getBreakthroughGoldLabel(LocalDateTime.now()), SubtitleColor)
             Spacer(modifier = Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)
+            ) {
                 breakthroughCharacters.forEach { character ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(

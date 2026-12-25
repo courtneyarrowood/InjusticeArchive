@@ -133,19 +133,11 @@ fun GearDetailsScreen(
                     )
                 }
             } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                // True top-of-chain: this item never evolves further, so there's nothing to
+                // compare it against — one card, maxed stats only.
+                Row {
                     GearStatCard(
-                        modifier = Modifier.weight(1f),
-                        name = item.name,
-                        stateLabel = "Base",
-                        tier = item.tier,
-                        stats = item.baseStats,
-                        accent = TileBorderDefault,
-                        highlighted = false,
-                        imageRes = item.imageRes
-                    )
-                    GearStatCard(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.width(170.dp),
                         name = item.name,
                         stateLabel = "Maxed",
                         tier = item.tier,

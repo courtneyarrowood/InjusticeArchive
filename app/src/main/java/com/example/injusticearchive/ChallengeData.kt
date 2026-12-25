@@ -4,7 +4,7 @@ package com.example.injusticearchive
 data class ChallengeEvent(val character: CharacterCard, val gear: String)
 
 
-val challengeSchedule = listOf(
+val localChallengeSchedule = listOf(
     ChallengeEvent(findCharacter("Batman", "Gaslight"),  "Bulletproof Batsuit"),
     ChallengeEvent(findCharacter("Green Lantern", "Red Son"), "Green Power Ring"),
     ChallengeEvent(findCharacter("Superman", "Injustice 2"), "Kryptonian Suit"),
@@ -57,5 +57,9 @@ val challengeSchedule = listOf(
     ChallengeEvent(findCharacter("Bane", "Arkham Origins"), "Venom Harness"),
     ChallengeEvent(findCharacter("Batman", "Batman Ninja"), "Bulletproof Batsuit"),
     ChallengeEvent(findCharacter("Raven", "Rebirth"), "Azarthian Cloak"),
-    ChallengeEvent(findCharacter("Scorpion", "Klassic"), "Kama ")
+    ChallengeEvent(findCharacter("Scorpion", "Klassic"), "Kama")
 )
+
+val challengeSchedule: List<ChallengeEvent> get() = ChallengeConfigStore.current.rotation
+
+

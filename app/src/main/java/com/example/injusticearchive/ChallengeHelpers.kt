@@ -1,95 +1,155 @@
 package com.example.injusticearchive
 
+import java.time.Duration
 import java.time.LocalDateTime
 import java.time.format.TextStyle
-import java.time.temporal.ChronoUnit
 import java.util.Locale
 
+private fun anchorIndex(config: ChallengeConfig): Int {
 
-fun getCurrentChallenge(now: LocalDateTime): ChallengeEvent {
-    val anchorIndex = 3
-    val anchorStart = LocalDateTime.of(2026,6,18, 12,0)
-
-    val hoursSinceAnchor = ChronoUnit.HOURS.between(anchorStart, now)
-
-    val weeksSinceAnchor = hoursSinceAnchor / 168
-
-    val currentIndex = (anchorIndex + weeksSinceAnchor).toInt() % challengeSchedule.size
-    return challengeSchedule[currentIndex]
-}
-
-fun challengeDateRange(index: Int): String {
-    val anchorIndex = 3
-    val anchorStart = LocalDateTime.of(2026,6,18, 12,0)
-    val weeksFromAnchor = index - anchorIndex
-    val start = anchorStart.plusWeeks(weeksFromAnchor.toLong())
-    val end = start.plusDays(7).minusMinutes(1)
-    val startMonth = start.month.getDisplayName(TextStyle.FULL, Locale.US)
-    val endMonth = end.month.getDisplayName(TextStyle.FULL, Locale.US)
-
-    if (start.year == end.year) {
-        return "${startMonth} ${start.dayOfMonth} - ${endMonth} ${end.dayOfMonth}, ${end.year}"
-    } else {
-        return "${startMonth} ${start.dayOfMonth} ${start.year} - ${endMonth} ${end.dayOfMonth}, ${end.year}"
+    val index = config.rotation.indexOfFirst {
+        it.character.name == config.anchorName &&
+                it.character.variant == config.anchorVariant
     }
+
+    check(index >= 0) {
+        "Challenge anchor character not found"
+    }
+
+    return index
 }
 
-// Safe alternative to challengeDateRange(index) -- computes the date range
-// from real elapsed time + a week offset, so it stays correct even after
-// the schedule cycles back around (challengeDateRange does not).
-fun challengeDateRangeFromOffset(offset: Int): String {
-    val anchorStart = LocalDateTime.of(2026, 6, 18, 12, 0)
-    val now = LocalDateTime.now()
-    val hoursSinceAnchor = ChronoUnit.HOURS.between(anchorStart, now)
-    val weeksSinceAnchor = hoursSinceAnchor / 168
+private fun weeksSinceAnchor(
+    now: LocalDateTime,
+    config: ChallengeConfig
+): Long {
 
-    val start = anchorStart.plusWeeks(weeksSinceAnchor + offset)
+    return Math.floorDiv(
+        Duration.between(config.anchorStart, now).seconds,
+        604_800L
+    )
+}
+
+private fun currentChallengeIndex(
+    now: LocalDateTime,
+    config: ChallengeConfig
+): Int {
+
+    return Math.floorMod(
+        anchorIndex(config) + weeksSinceAnchor(now, config),
+        config.rotation.size.toLong()
+    ).toInt()
+}
+
+fun getCurrentChallenge(
+    now: LocalDateTime,
+    config: ChallengeConfig = ChallengeConfigStore.current
+): ChallengeEvent {
+
+    val currentIndex = currentChallengeIndex(now, config)
+
+    return config.rotation[currentIndex]
+}
+
+private fun formatChallengeDateRange(
+    start: LocalDateTime
+): String {
+
     val end = start.plusDays(7).minusMinutes(1)
-    val startMonth = start.month.getDisplayName(TextStyle.FULL, Locale.US)
-    val endMonth = end.month.getDisplayName(TextStyle.FULL, Locale.US)
+
+    val startMonth = start.month.getDisplayName(
+        TextStyle.FULL,
+        Locale.US
+    )
+
+    val endMonth = end.month.getDisplayName(
+        TextStyle.FULL,
+        Locale.US
+    )
 
     return if (start.year == end.year) {
-        "${startMonth} ${start.dayOfMonth} - ${endMonth} ${end.dayOfMonth}, ${end.year}"
+
+        "$startMonth ${start.dayOfMonth} - " +
+                "$endMonth ${end.dayOfMonth} ${end.year}"
+
     } else {
-        "${startMonth} ${start.dayOfMonth} ${start.year} - ${endMonth} ${end.dayOfMonth}, ${end.year}"
+
+        "$startMonth ${start.dayOfMonth} ${start.year} - " +
+                "$endMonth ${end.dayOfMonth} ${end.year}"
     }
 }
 
-// Finds how many weeks from "now" a given character next appears as the
-// Challenge Character, searching forward through the schedule (with proper
-// wraparound) rather than assuming a fixed list position. Returns the week
-// offset to pass into challengeDateRangeFromOffset(). If today's rotation
-// IS that character, returns 0.
-fun nextChallengeOffsetFor(character: CharacterCard, now: LocalDateTime): Int {
-    val currentChallenge = getCurrentChallenge(now)
-    val currentIndex = challengeSchedule.indexOf(currentChallenge)
+fun challengeDateRange(
+    index: Int,
+    config: ChallengeConfig = ChallengeConfigStore.current
+): String {
 
-    for (offset in 0 until challengeSchedule.size) {
-        val candidateIndex = (currentIndex + offset) % challengeSchedule.size
-        if (challengeSchedule[candidateIndex].character == character) {
+    val weeksFromAnchor = index - anchorIndex(config)
+
+    val start = config.anchorStart.plusWeeks(
+        weeksFromAnchor.toLong()
+    )
+
+    return formatChallengeDateRange(start)
+}
+
+fun challengeDateRangeFromOffset(
+    offset: Int,
+    config: ChallengeConfig = ChallengeConfigStore.current,
+    now: LocalDateTime = LocalDateTime.now()
+): String {
+
+    val start = config.anchorStart.plusWeeks(
+        weeksSinceAnchor(now, config) + offset
+    )
+
+    return formatChallengeDateRange(start)
+}
+
+fun nextChallengeOffsetFor(
+    character: CharacterCard,
+    now: LocalDateTime,
+    config: ChallengeConfig = ChallengeConfigStore.current
+): Int {
+
+    val currentIndex = currentChallengeIndex(now, config)
+    val rotation = config.rotation
+
+    for (offset in 0 until rotation.size) {
+
+        val candidateIndex = Math.floorMod(
+            currentIndex + offset,
+            rotation.size
+        )
+
+        if (rotation[candidateIndex].character == character) {
             return offset
         }
     }
+
     return 0
 }
 
-// Like nextChallengeOffsetFor, but returns the next `count` week-offsets
-// instead of just the first. Searches past a full cycle if needed, since a
-// character that only appears once per lap through the schedule will have
-// their second occurrence exactly challengeSchedule.size weeks after their
-// first.
-// Finds how many weeks from "now" a character's most recent PAST appearance
-// was, searching backward through the schedule with proper wraparound.
-// Returns a negative offset (e.g. -1 means "one week ago").
-fun previousChallengeOffsetFor(character: CharacterCard, now: LocalDateTime): Int {
-    val currentChallenge = getCurrentChallenge(now)
-    val currentIndex = challengeSchedule.indexOf(currentChallenge)
+fun previousChallengeOffsetFor(
+    character: CharacterCard,
+    now: LocalDateTime,
+    config: ChallengeConfig = ChallengeConfigStore.current
+): Int {
 
-    for (offset in 1..challengeSchedule.size) {
-        val candidateIndex = ((currentIndex - offset) % challengeSchedule.size + challengeSchedule.size) % challengeSchedule.size
-        if (challengeSchedule[candidateIndex].character == character) {
+    val currentIndex = currentChallengeIndex(now, config)
+    val rotation = config.rotation
+
+    for (offset in 1..rotation.size) {
+
+        val candidateIndex = Math.floorMod(
+            currentIndex - offset,
+            rotation.size
+        )
+
+        if (rotation[candidateIndex].character == character) {
             return -offset
         }
     }
+
     return 0
 }

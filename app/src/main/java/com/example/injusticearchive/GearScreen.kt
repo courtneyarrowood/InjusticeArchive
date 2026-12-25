@@ -9,10 +9,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -67,9 +71,21 @@ internal fun starString(count: Int): String = "\u2605".repeat(count)
 
 const val EXTRA_GEAR_ID = "extra_gear_id"
 
+// An item is "evolved" if some other item's evolvesToId points at it -- derived from
+// existing data, not a stored field, so nothing new needs to be entered per gear item.
+private fun isEvolvedForm(item: GearItem): Boolean =
+    GearRepository.gear.any { it.evolvesToId == item.id }
+
+private enum class GearEvolutionFilter(val label: String) {
+    ALL("All"),
+    BASE("Base"),
+    EVOLVED("Evolved")
+}
+
 @Composable
 fun GearScreen() {
     var selectedTier by remember { mutableStateOf(GearTier.RARE) }
+    var selectedEvolutionFilter by remember { mutableStateOf(GearEvolutionFilter.BASE) }
     val context = LocalContext.current
 
     Column(
@@ -85,7 +101,33 @@ fun GearScreen() {
 
         androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 14.dp))
 
-        val gearForTier = GearRepository.byTier(selectedTier)
+        // Nothing evolves into Common (it's the lowest tier) -- Evolved is always empty
+        // and All always equals Base, so the sub-tabs are dead weight there. Symmetric
+        // case at the top: every Legendary item is itself evolved from an Epic base, so
+        // Base is always empty and All always equals Evolved -- same dead-weight tabs.
+        val effectiveEvolutionFilter = when (selectedTier) {
+            GearTier.COMMON -> GearEvolutionFilter.BASE
+            GearTier.LEGENDARY -> GearEvolutionFilter.EVOLVED
+            else -> selectedEvolutionFilter
+        }
+
+        val showEvolutionTabs = selectedTier != GearTier.COMMON && selectedTier != GearTier.LEGENDARY
+
+        if (showEvolutionTabs) {
+            GearEvolutionTabs(
+                selected = selectedEvolutionFilter,
+                onSelected = { selectedEvolutionFilter = it },
+                accentColor = tierStyles.getValue(selectedTier).accent
+            )
+
+            androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 10.dp))
+        }
+
+        val gearForTier = when (effectiveEvolutionFilter) {
+            GearEvolutionFilter.ALL -> GearRepository.byTier(selectedTier)
+            GearEvolutionFilter.BASE -> GearRepository.byTier(selectedTier).filterNot { isEvolvedForm(it) }
+            GearEvolutionFilter.EVOLVED -> GearRepository.byTier(selectedTier).filter { isEvolvedForm(it) }
+        }
 
         if (gearForTier.isEmpty()) {
             Box(
@@ -116,6 +158,38 @@ fun GearScreen() {
                         }
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GearEvolutionTabs(
+    selected: GearEvolutionFilter,
+    onSelected: (GearEvolutionFilter) -> Unit,
+    accentColor: Color
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+        GearEvolutionFilter.values().forEach { filter ->
+            val isActive = filter == selected
+            Column(
+                modifier = Modifier
+                    .width(IntrinsicSize.Min)
+                    .clickable { onSelected(filter) }
+            ) {
+                Text(
+                    text = filter.label,
+                    color = if (isActive) TileTitleColor else EmptyStateColor,
+                    fontSize = 12.sp,
+                    fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Medium,
+                    modifier = Modifier.padding(bottom = 6.dp)
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(2.dp)
+                        .background(if (isActive) accentColor else Color.Transparent)
+                )
             }
         }
     }

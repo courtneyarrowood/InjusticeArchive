@@ -1,7 +1,6 @@
 package com.example.injusticearchive
 
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
@@ -21,15 +20,80 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import com.example.injusticearchive.ui.theme.InjusticeArchiveTheme
-
+import androidx.compose.runtime.DisposableEffect
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         setContent {
             InjusticeArchiveTheme {
-                InjusticeArchiveApp()
+
+                var isSignedIn by remember {
+                    mutableStateOf(GoogleAuthHelper.isSignedIn())
+                }
+
+                if (isSignedIn) {
+
+                    DisposableEffect(Unit) {
+
+
+                        val listener =
+                            ChallengeCloudRepository.observeConfiguration(
+                                onConfigReceived = { config ->
+                                    ChallengeConfigStore.update(config)
+                                },
+                                onStatus = { status ->
+                                    android.util.Log.d("ChallengeCloud", status)
+                                }
+                            )
+
+                        val onlineBattleListener =
+                            OnlineBattleCloudRepository.observeConfiguration { config ->
+                                OnlineBattleConfigStore.update(config)
+                            }
+
+                        val breakthroughListener =
+                            BreakthroughCloudRepository.observeConfiguration { config ->
+                                BreakthroughConfigStore.update(config)
+                            }
+
+                        val phantomZoneListener =
+                            PhantomZoneCloudRepository.observeConfiguration { config ->
+                                PhantomZoneConfigStore.update(config)
+                            }
+
+                        val survivorListener =
+                            SurvivorCloudRepository.observeConfiguration { config ->
+                                SurvivorConfigStore.update(config)
+                            }
+
+                        val signInBonusListener =
+                            SignInBonusCloudRepository.observeConfiguration { config ->
+                                SignInBonusConfigStore.update(config)
+                            }
+
+                        onDispose {
+                            listener.remove()
+                            onlineBattleListener.remove()
+                            breakthroughListener.remove()
+                            phantomZoneListener.remove()
+                            survivorListener.remove()
+                            signInBonusListener.remove()
+                        }
+                    }
+                    InjusticeArchiveApp()
+
+                } else {
+
+                    SignInScreen(
+                        activity = this@MainActivity,
+                        onSignInSuccess = {
+                            isSignedIn = true
+                        }
+                    )
+                }
             }
         }
     }
@@ -56,7 +120,7 @@ fun InjusticeArchiveApp() {
                                 overflow = TextOverflow.Ellipsis
                             )
                         },
-                        icon = { Text("") }
+                        icon = { NavIcon(tab, selectedTab == tab) }
                     )
                 }
             }
@@ -80,11 +144,13 @@ fun InjusticeArchiveApp() {
                         "Phantom Zone" -> PhantomZoneScheduleScreen(onBack = {selectedSchedulePage = null})
                         "Online Battle" -> OnlineBattleScheduleScreen(onBack = {selectedSchedulePage = null})
                         "Survivor" -> SurvivorScheduleScreen(onBack = {selectedSchedulePage = null})
+                        "Sign-In Bonus" -> SignInBonusScheduleScreen(onBack = {selectedSchedulePage = null})
                         else -> ScheduleScreen(onChallengeClick = {selectedSchedulePage = "Challenge"},
                             onBreakthroughClick = {selectedSchedulePage = "Breakthrough"},
                             onPhantomZoneClick = { selectedSchedulePage = "Phantom Zone" },
                             onOnlineBattleClick = {selectedSchedulePage = "Online Battle"},
                             onSurvivorClick = {selectedSchedulePage = "Survivor"},
+                            onSignInBonusClick = {selectedSchedulePage = "Sign-In Bonus"},
                         )
                     }
 

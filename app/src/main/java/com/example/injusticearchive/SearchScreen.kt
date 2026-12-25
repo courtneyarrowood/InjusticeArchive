@@ -49,9 +49,12 @@ private val characterTierStyles: Map<Tier, ResultChipStyle> = mapOf(
     Tier.Metal to ResultChipStyle("Metal", Color(0xFF7E93A6), Color(0xFF1F2A33))
 )
 
-// The seven filter chips. Character/Gear are TYPE filters (which result kinds show up at
-// all). Variant NARROWS name matching to just the variant field. Passive/Special 1/
-// Special 2/Supermove are primarily DISPLAY toggles (show that ability's text inline for
+// The eight filter chips. Character is a pure TYPE filter (hide/show character results).
+// Gear is a TYPE filter too, but also doubles as a MATCH-source toggle: with Gear selected,
+// a query that doesn't match any gear name also gets checked against baseStats/maxedStats
+// text, so "Power Generation" can surface gear by what it does, not just by name. Variant
+// NARROWS character name matching to just the variant field. Passive/Special 1/Special 2/
+// Supermove/Obtain Method are primarily DISPLAY toggles (show that field's text inline for
 // characters already matched by name) but also serve as a fallback MATCH source when the
 // query doesn't hit any name at all — see matchCharacter() below for the exact rule.
 private enum class SearchFilterChip(val label: String) {
@@ -61,14 +64,16 @@ private enum class SearchFilterChip(val label: String) {
     PASSIVE("Passive"),
     SPECIAL_1("Special 1"),
     SPECIAL_2("Special 2"),
-    SUPERMOVE("Supermove")
+    SUPERMOVE("Supermove"),
+    OBTAIN("Obtain Method")
 }
 
 private val abilityChipOrder = listOf(
     SearchFilterChip.PASSIVE,
     SearchFilterChip.SPECIAL_1,
     SearchFilterChip.SPECIAL_2,
-    SearchFilterChip.SUPERMOVE
+    SearchFilterChip.SUPERMOVE,
+    SearchFilterChip.OBTAIN
 )
 
 private sealed class SearchResult {
@@ -78,13 +83,17 @@ private sealed class SearchResult {
     abstract val chipStyle: ResultChipStyle
     open val abilityBlocks: List<Pair<String, String>> = emptyList()
 
-    data class GearResult(val item: GearItem) : SearchResult() {
+    data class GearResult(
+        val item: GearItem,
+        val matchedStatLines: List<String> = emptyList()
+    ) : SearchResult() {
         override val name = item.name
         override val subtitle = "${tierStyles.getValue(item.tier).label} ${starString(item.tier.stars)}"
         override val imageRes = item.imageRes
         override val chipStyle = tierStyles.getValue(item.tier).let {
             ResultChipStyle("Gear", it.accent, it.chipBackground)
         }
+        override val abilityBlocks = matchedStatLines.map { "Matched stat" to it }
     }
 
     data class CharacterResult(
@@ -110,18 +119,55 @@ private fun matchesWholeWord(query: String, vararg fields: String): Boolean {
     return queryWords.all { it in fieldWords }
 }
 
+// Matches "day 40", "Day 40", "day40" etc. inside an obtainMethod entry, so results can be
+// sorted chronologically by sign-in-bonus day number instead of by name — a plain
+// name-sorted list can't show a gap in the sequence the way a day-ordered one can.
+private val dayNumberRegex = Regex("day\\s*(\\d+)", RegexOption.IGNORE_CASE)
+
+private fun extractDayNumber(character: CharacterCard): Int? =
+    dayNumberRegex.find(character.obtainMethod.joinToString(" | "))?.groupValues?.get(1)?.toIntOrNull()
+
+// Returns (label, searchableText, displayText) for one ability-style chip. Obtain Method is
+// list-shaped (no separate name/description), so it's handled distinctly from the other
+// three, which are each a single name+description pair.
+private fun abilityFieldFor(chip: SearchFilterChip, character: CharacterCard): Triple<String, String, String> =
+    when (chip) {
+        SearchFilterChip.PASSIVE -> Triple(
+            "Passive", "${character.passiveName} ${character.passiveDescription}",
+            "${character.passiveName}: ${character.passiveDescription}"
+        )
+        SearchFilterChip.SPECIAL_1 -> Triple(
+            "Special 1", "${character.special1Name} ${character.special1Description}",
+            "${character.special1Name}: ${character.special1Description}"
+        )
+        SearchFilterChip.SPECIAL_2 -> Triple(
+            "Special 2", "${character.special2Name} ${character.special2Description}",
+            "${character.special2Name}: ${character.special2Description}"
+        )
+        SearchFilterChip.SUPERMOVE -> Triple(
+            "Supermove", "${character.supermoveName} ${character.supermoveDescription}",
+            "${character.supermoveName}: ${character.supermoveDescription}"
+        )
+        SearchFilterChip.OBTAIN -> Triple(
+            "Obtain Method",
+            character.obtainMethod.joinToString(" "),
+            character.obtainMethod.joinToString("\n").ifBlank { "Not entered yet." }
+        )
+        else -> error("not an ability chip")
+    }
+
 private data class CharacterMatch(
     val character: CharacterCard,
     val abilityBlocks: List<Pair<String, String>>
 )
 
-// Decides whether a character is included at all, and which ability text (if any) shows
+// Decides whether a character is included at all, and which field text (if any) shows
 // in its result row. Two independent paths:
-//  - Name/variant matches -> always included; every ACTIVE ability chip's text is shown
-//    (browsing mode: "show me all of this character's selected abilities to read").
+//  - Name/variant matches -> always included; every ACTIVE ability/Obtain chip's text is
+//    shown (browsing mode: "show me all of this character's selected fields to read").
 //  - Name/variant does NOT match -> only included if the query hits one of the SELECTED
-//    ability chips' name+description; only the field(s) that actually matched are shown
-//    (fallback mode: "I don't know the name, but I remember what the ability does").
+//    chips' searchable text; only the field(s) that actually matched are shown
+//    (fallback mode: "I don't know the name, but I remember what the field says").
 private fun matchCharacter(
     query: String,
     character: CharacterCard,
@@ -135,23 +181,15 @@ private fun matchCharacter(
         matchesWholeWord(query, character.name, character.variant ?: "", supportEnhancementFamily(character))
     }
 
-    val abilityFields = abilityChipOrder.filter { it in activeChips }.map { chip ->
-        when (chip) {
-            SearchFilterChip.PASSIVE -> Triple("Passive", character.passiveName, character.passiveDescription)
-            SearchFilterChip.SPECIAL_1 -> Triple("Special 1", character.special1Name, character.special1Description)
-            SearchFilterChip.SPECIAL_2 -> Triple("Special 2", character.special2Name, character.special2Description)
-            SearchFilterChip.SUPERMOVE -> Triple("Supermove", character.supermoveName, character.supermoveDescription)
-            else -> error("not an ability chip")
-        }
-    }
+    val abilityFields = abilityChipOrder.filter { it in activeChips }.map { abilityFieldFor(it, character) }
 
     return if (nameMatches) {
-        val blocks = abilityFields.map { (label, abilityName, desc) -> label to "$abilityName: $desc" }
+        val blocks = abilityFields.map { (label, _, displayText) -> label to displayText }
         CharacterMatch(character, blocks)
     } else {
         val matchedBlocks = abilityFields
-            .filter { (_, abilityName, desc) -> matchesWholeWord(query, abilityName, desc) }
-            .map { (label, abilityName, desc) -> label to "$abilityName: $desc" }
+            .filter { (_, searchableText, _) -> matchesWholeWord(query, searchableText) }
+            .map { (label, _, displayText) -> label to displayText }
         if (matchedBlocks.isNotEmpty()) CharacterMatch(character, matchedBlocks) else null
     }
 }
@@ -172,19 +210,32 @@ fun SearchScreen() {
             val showGearResults = !characterChipOn || gearChipOn
 
             val gearResults = if (showGearResults) {
-                GearRepository.gear
-                    .filter { matchesWholeWord(query, it.name) }
-                    .map { SearchResult.GearResult(it) }
+                GearRepository.gear.mapNotNull { item ->
+                    if (matchesWholeWord(query, item.name)) {
+                        SearchResult.GearResult(item)
+                    } else if (gearChipOn) {
+                        val matchedLines = (item.baseStats + item.maxedStats)
+                            .distinct()
+                            .filter { matchesWholeWord(query, it) }
+                        if (matchedLines.isNotEmpty()) SearchResult.GearResult(item, matchedLines) else null
+                    } else {
+                        null
+                    }
+                }
             } else {
                 emptyList()
             }
 
             val characterResults = if (showCharacterResults) {
-                allCharacters.mapNotNull { character ->
-                    matchCharacter(query, character, activeChips)?.let {
-                        SearchResult.CharacterResult(it.character, it.abilityBlocks)
-                    }
+                val matches = allCharacters.mapNotNull { character ->
+                    matchCharacter(query, character, activeChips)
                 }
+                val ordered = if (SearchFilterChip.OBTAIN in activeChips) {
+                    matches.sortedWith(compareBy(nullsLast()) { extractDayNumber(it.character) })
+                } else {
+                    matches
+                }
+                ordered.map { SearchResult.CharacterResult(it.character, it.abilityBlocks) }
             } else {
                 emptyList()
             }

@@ -1,16 +1,28 @@
 package com.example.injusticearchive
 
+import java.time.DayOfWeek
+import java.time.format.TextStyle
+import java.util.Locale
+
 data class BreakthroughRotation(val tier: String, val days: String)
 
-val breakthroughSchedule = listOf(
-    BreakthroughRotation("Bronze", "Monday  Wednesday"),
-    BreakthroughRotation("Silver", "Tuesday  Thursday"),
-    BreakthroughRotation("Gold", "Friday  Saturday  Sunday")
-)
+val breakthroughSchedule: List<BreakthroughRotation>
+    get() = listOf("Bronze", "Silver", "Gold").map { tier ->
+
+        val days = DayOfWeek.values()
+            .filter {
+                BreakthroughConfigStore.current.dailyTiers[it] == tier
+            }
+            .joinToString("  ") {
+                it.getDisplayName(TextStyle.FULL, Locale.US)
+            }
+
+        BreakthroughRotation(tier, days)
+    }
 
 data class GoldBreakthroughRotation(val characters: List<String>)
 
-val goldBreakthroughRotation = listOf(
+val localGoldBreakthroughRotation = listOf(
     GoldBreakthroughRotation(listOf("Raven", "Superman", "The Arkham Knight")),
 
     GoldBreakthroughRotation(listOf("Killer Croc", "Harley Quinn", "Martian Manhunter")),
@@ -35,3 +47,6 @@ val goldBreakthroughRotation = listOf(
 
     GoldBreakthroughRotation(listOf("Solomon Grundy", "The Flash","Zatanna")),
 )
+
+val goldBreakthroughRotation: List<GoldBreakthroughRotation>
+    get() = BreakthroughConfigStore.current.rotation
