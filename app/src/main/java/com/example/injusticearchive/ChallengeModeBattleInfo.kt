@@ -31,8 +31,8 @@ private val BattleSubtitle = Color(0xFFC7C7D1)
 // NEXT APPEARANCE box. Draws nothing at all for a character with no battle info entered,
 // so the card looks exactly as it always has until you add some.
 @Composable
-fun CharacterChallengeBattleInfo(character: CharacterCard, onOpen: () -> Unit) {
-    if (characterChallengeDetailsFor(character).isEmpty()) return
+fun ChallengeModeBattleInfo(character: CharacterCard, onOpen: () -> Unit) {
+    if (challengeModeDetailsFor(character).isEmpty()) return
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Spacer(modifier = Modifier.height(12.dp))

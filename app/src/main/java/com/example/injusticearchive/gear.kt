@@ -245,7 +245,7 @@ object GearRepository {
             maxedGearScore = 10,
             baseStats = listOf("5% DAMAGE BOOST to Special 1", "[EVOLVED] 10% STUN chance on Special 1"),
             maxedStats = listOf(),
-            evolvesToId = "crypo_rifle",
+            evolvesToId = "cryo_rifle",
             imageRes = R.drawable.cryo_pistol,
         ),
         GearItem(
@@ -278,7 +278,7 @@ object GearRepository {
             maxedGearScore = 10,
             baseStats = listOf("8% MAX HEALTH increase", "[EVOLVED] 100% HEAL SELF on Special 1"),
             maxedStats = listOf(),
-            evolvesToId = "lazerus_formula",
+            evolvesToId = "lazarus_formula",
             imageRes = R.drawable.strange_elixir,
         ),
         GearItem(

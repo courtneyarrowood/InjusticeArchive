@@ -50,9 +50,9 @@ private val PillInactiveBorder = Color(0xFF3A3A4A)
 // portrait: one column, tiles stacked. Difficulty pills only appear when more than one
 // difficulty has been entered for this character.
 @Composable
-fun CharacterChallengeBattleScreen(character: CharacterCard, onBack: () -> Unit) {
+fun ChallengeModeBattleScreen(character: CharacterCard, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
-    val available = remember(character) { characterChallengeDetailsFor(character) }
+    val available = remember(character) { challengeModeDetailsFor(character) }
 
     if (available.isEmpty()) {
         Column(
@@ -167,8 +167,8 @@ private fun BattleBackRow(onBack: () -> Unit) {
 
 @Composable
 private fun RewardsPanel(
-    rewards: List<CharacterChallengeReward>,
-    difficulty: CharacterChallengeDifficulty,
+    rewards: List<ChallengeModeReward>,
+    difficulty: ChallengeModeDifficulty,
     character: CharacterCard
 ) {
     Column(
@@ -247,7 +247,7 @@ private fun RewardsPanel(
 }
 
 @Composable
-private fun ChallengeTile(number: Int, requirement: String, difficulty: CharacterChallengeDifficulty) {
+private fun ChallengeTile(number: Int, requirement: String, difficulty: ChallengeModeDifficulty) {
     val shape = RoundedCornerShape(4.dp)
     Column(
         modifier = Modifier
@@ -271,7 +271,7 @@ private fun ChallengeTile(number: Int, requirement: String, difficulty: Characte
     }
 }
 
-// The gear listed for this character in challengeSchedule (ChallengeData.kt), e.g.
+// The gear listed for this character in challengeSchedule (ChallengeModeData.kt), e.g.
 // ".357 Revolver" for Suicide Squad Harley Quinn. Null if they aren't in the schedule.
 private fun scheduledGearFor(character: CharacterCard): String? =
     challengeSchedule.firstOrNull { it.character == character }?.gear

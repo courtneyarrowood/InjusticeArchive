@@ -10,7 +10,7 @@ import org.junit.Test
  * Update the expected count or order only when the verified game rotation
  * intentionally changes.
  */
-class ChallengeDataTest {
+class ChallengeModeDataTest {
 
     @Test
     fun rotationContains53Entries() {

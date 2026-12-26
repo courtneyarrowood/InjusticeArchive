@@ -220,7 +220,7 @@ fun ChallengeScheduleScreen(onBack: () -> Unit) {
 
     val currentSelection = selectedCharacter
     if (currentSelection != null) {
-        ChallengeCharacterDetailScreen(
+        ChallengeModeCharacterDetailScreen(
             character = currentSelection,
             onBack = { selectedCharacter = null }
         )
@@ -291,12 +291,12 @@ fun ChallengeScheduleScreen(onBack: () -> Unit) {
 }
 
 @Composable
-fun ChallengeCharacterDetailScreen(character: CharacterCard, onBack: () -> Unit) {
+fun ChallengeModeCharacterDetailScreen(character: CharacterCard, onBack: () -> Unit) {
 
     var showBattleDetails by remember { mutableStateOf(false) }
     BackHandler(onBack = onBack)
     if (showBattleDetails) {
-        CharacterChallengeBattleScreen(
+        ChallengeModeBattleScreen(
             character = character,
             onBack = { showBattleDetails = false })
         return
@@ -420,7 +420,7 @@ fun ChallengeCharacterDetailScreen(character: CharacterCard, onBack: () -> Unit)
                     fontSize = 15.sp
                 )
             }
-            CharacterChallengeBattleInfo(character, onOpen = { showBattleDetails = true })
+            ChallengeModeBattleInfo(character, onOpen = { showBattleDetails = true })
         }
     }
 }

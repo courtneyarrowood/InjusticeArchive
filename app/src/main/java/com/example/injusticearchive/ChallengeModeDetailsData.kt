@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.Color
 
 // The three difficulties a challenge character has, easiest to hardest.
 // All three use the same crimson tile color.
-enum class CharacterChallengeDifficulty(
+enum class ChallengeModeDifficulty(
     val label: String,
     val tileTop: Color,
     val tileBottom: Color,
@@ -19,19 +19,19 @@ enum class CharacterChallengeDifficulty(
 // The number shown beside a reward in-game (2, 3, 4, 5), the reward line, and an optional
 // second line under it. The second line is either typed text (like "1 UNCOMMON GEAR") or,
 // with gearFromSchedule = true, the signature gear listed for that character in
-// challengeSchedule (ChallengeData.kt), so a gear name is only ever typed in one place.
-data class CharacterChallengeReward(
+// challengeSchedule (ChallengeModeData.kt), so a gear name is only ever typed in one place.
+data class ChallengeModeReward(
     val milestone: Int,
     val reward: String,
     val detail: String? = null,
     val gearFromSchedule: Boolean = false
 )
 
-data class CharacterChallengeDifficultyDetails(
+data class ChallengeModeDifficultyDetails(
     // Challenge 1..5 restriction text, in order, copied exactly as the game shows it.
     val requirements: List<String>,
     // Leave empty for Nightmare -- it is filled in automatically (see below).
-    val rewards: List<CharacterChallengeReward> = emptyList()
+    val rewards: List<ChallengeModeReward> = emptyList()
 )
 
 // Placeholder text, shared so it's easy to find: replace "NAME" with the character the game
@@ -42,10 +42,10 @@ private const val SILVER_ONLY = "Only Bronze or Silver characters are allowed on
 // Keyed by the character's display name (what CharacterCard.displayName() returns), then by
 // difficulty. Every Challenge Character is pre-filled with placeholders (Bronze Booster Pack,
 // +15,000 POWER CREDITS, Silver Booster Pack, the character) -- edit them as you find the
-// real info. Nightmare rewards are filled in automatically (see characterChallengeDetailsFor).
-val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, CharacterChallengeDifficultyDetails>> = mapOf(
+// real info. Nightmare rewards are filled in automatically (see challengeModeDetailsFor).
+val challengeModeDetails: Map<String, Map<ChallengeModeDifficulty, ChallengeModeDifficultyDetails>> = mapOf(
     "Gaslight Batman" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Batgirl must be on your team.",
@@ -54,13 +54,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Raven must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Gaslight Batman")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Gaslight Batman")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Batgirl must be on your team.",
@@ -69,13 +69,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Raven must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Gaslight Batman", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Gaslight Batman", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Batgirl must be on your team.",
@@ -87,7 +87,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Red Son Green Lantern" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Lex Luthor must be on your team.",
@@ -96,13 +96,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Catwoman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Red Son Green Lantern")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Red Son Green Lantern")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Lex Luthor must be on your team.",
@@ -111,13 +111,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Catwoman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Red Son Green Lantern", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Red Son Green Lantern", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Lex Luthor must be on your team.",
@@ -129,7 +129,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Injustice 2 Superman" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Harley Quinn must be on your team.",
@@ -138,13 +138,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Doomsday must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Injustice 2 Superman")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Injustice 2 Superman")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Harley Quinn must be on your team.",
@@ -153,13 +153,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Doomsday must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Injustice 2 Superman", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Injustice 2 Superman", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Harley Quinn must be on your team.",
@@ -171,7 +171,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Arkham Knight The Arkham Knight" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Green Arrow must be on your team.",
@@ -180,13 +180,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Superman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Arkham Knight The Arkham Knight")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Arkham Knight The Arkham Knight")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Green Arrow must be on your team.",
@@ -195,13 +195,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Superman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Arkham Knight The Arkham Knight", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Arkham Knight The Arkham Knight", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Green Arrow must be on your team.",
@@ -213,7 +213,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Aquaman" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Green Lantern must be on your team.",
@@ -222,13 +222,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Green Arrow must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Aquaman")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Aquaman")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Green Lantern must be on your team.",
@@ -237,13 +237,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Green Arrow must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Aquaman", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Aquaman", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Green Lantern must be on your team.",
@@ -255,7 +255,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Blackest Night Batman" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Catwoman must be on your team.",
@@ -264,13 +264,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Joker must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Blackest Night Batman")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Blackest Night Batman")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Catwoman must be on your team.",
@@ -279,13 +279,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Joker must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Blackest Night Batman", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Blackest Night Batman", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Catwoman must be on your team.",
@@ -297,7 +297,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Antimatter Sinestro" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Bane must be on your team.",
@@ -306,13 +306,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Black Adam must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Antimatter Sinestro")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Antimatter Sinestro")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Bane must be on your team.",
@@ -321,13 +321,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Black Adam must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Antimatter Sinestro", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Antimatter Sinestro", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Bane must be on your team.",
@@ -339,7 +339,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Dawn of Justice Wonder Woman" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Aquaman must be on your team.",
@@ -348,13 +348,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Superman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Dawn of Justice Wonder Woman")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Dawn of Justice Wonder Woman")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Aquaman must be on your team.",
@@ -363,13 +363,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Superman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Dawn of Justice Wonder Woman", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Dawn of Justice Wonder Woman", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Aquaman must be on your team.",
@@ -381,7 +381,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Mortal Kombat X Scorpion" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Cyborg must be on your team.",
@@ -390,13 +390,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Catwoman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Mortal Kombat X Scorpion")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Mortal Kombat X Scorpion")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Cyborg must be on your team.",
@@ -405,13 +405,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Catwoman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Mortal Kombat X Scorpion", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Mortal Kombat X Scorpion", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Cyborg must be on your team.",
@@ -423,7 +423,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Arkham Knight Batgirl" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Nightwing must be on your team.",
@@ -432,13 +432,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Black Adam must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Arkham Knight Batgirl")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Arkham Knight Batgirl")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Nightwing must be on your team.",
@@ -447,13 +447,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Black Adam must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Arkham Knight Batgirl", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Arkham Knight Batgirl", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Nightwing must be on your team.",
@@ -465,7 +465,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Zatanna" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Harley Quinn must be on your team.",
@@ -474,13 +474,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Black Adam must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Zatanna")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Zatanna")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Harley Quinn must be on your team.",
@@ -489,13 +489,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Black Adam must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Zatanna", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Zatanna", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Harley Quinn must be on your team.",
@@ -507,7 +507,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "New 52 Superman" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Flash must be on your team.",
@@ -516,13 +516,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Wonder Woman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "New 52 Superman")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "New 52 Superman")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Flash must be on your team.",
@@ -531,13 +531,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Wonder Woman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "New 52 Superman", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "New 52 Superman", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Flash must be on your team.",
@@ -549,7 +549,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Darkseid" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Cyborg must be on your team.",
@@ -558,13 +558,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Black Adam must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Darkseid")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Darkseid")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Cyborg must be on your team.",
@@ -573,13 +573,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Black Adam must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Darkseid", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Darkseid", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Cyborg must be on your team.",
@@ -591,7 +591,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Earth 2 Hawkgirl" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Flash must be on your team.",
@@ -600,13 +600,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Green Lantern must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Earth 2 Hawkgirl")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Earth 2 Hawkgirl")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Flash must be on your team.",
@@ -615,13 +615,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Green Lantern must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Earth 2 Hawkgirl", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Earth 2 Hawkgirl", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Flash must be on your team.",
@@ -633,7 +633,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Yellow Lantern Hal Jordan" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Nightwing must be on your team.",
@@ -642,13 +642,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Black Adam must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Yellow Lantern Hal Jordan")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Yellow Lantern Hal Jordan")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Nightwing must be on your team.",
@@ -657,13 +657,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Black Adam must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Yellow Lantern Hal Jordan", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Yellow Lantern Hal Jordan", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Nightwing must be on your team.",
@@ -675,7 +675,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Martian Manhunter" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Lex Luthor must be on your team.",
@@ -684,13 +684,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Bane must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Martian Manhunter")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Martian Manhunter")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Lex Luthor must be on your team.",
@@ -699,13 +699,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Bane must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Martian Manhunter", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Martian Manhunter", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Lex Luthor must be on your team.",
@@ -717,7 +717,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Batgirl" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Nightwing must be on your team.",
@@ -726,13 +726,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Deathstroke must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Batgirl")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Batgirl")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Nightwing must be on your team.",
@@ -741,13 +741,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Deathstroke must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Batgirl", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Batgirl", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Nightwing must be on your team.",
@@ -759,7 +759,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Godfall Superman" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Lex Luthor must be on your team.",
@@ -768,13 +768,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Doomsday must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Godfall Superman")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Godfall Superman")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Lex Luthor must be on your team.",
@@ -783,13 +783,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Doomsday must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Godfall Superman", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Godfall Superman", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Lex Luthor must be on your team.",
@@ -801,7 +801,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Mortal Kombat Scorpion" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Harley Quinn must be on your team.",
@@ -810,13 +810,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Joker must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Mortal Kombat Scorpion")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Mortal Kombat Scorpion")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "NAME must be on your team.",
@@ -825,13 +825,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "NAME must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Mortal Kombat Scorpion", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Mortal Kombat Scorpion", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "NAME must be on your team.",
@@ -843,7 +843,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Regime Hawkgirl" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Catwoman must be on your team.",
@@ -852,13 +852,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Doomsday must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Regime Hawkgirl")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Regime Hawkgirl")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Catwoman must be on your team.",
@@ -867,13 +867,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Doomsday must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Regime Hawkgirl", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Regime Hawkgirl", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Catwoman must be on your team.",
@@ -885,7 +885,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Injustice 2 Aquaman" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "One Red Son character must be on your team.",
@@ -894,13 +894,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Batman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Injustice 2 Aquaman")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Injustice 2 Aquaman")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "One Red Son character must be on your team.",
@@ -909,13 +909,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Batman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Injustice 2 Aquaman", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Injustice 2 Aquaman", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "One Red Son character must be on your team.",
@@ -927,7 +927,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Luchador Bane" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Wonder Woman must be on your team.",
@@ -936,13 +936,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Flash must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Luchador Bane")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Luchador Bane")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Wonder Woman must be on your team.",
@@ -951,13 +951,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Flash must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Luchador Bane", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Luchador Bane", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Wonder Woman must be on your team.",
@@ -969,7 +969,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Batman Ninja Lord Joker" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Harley Quinn must be on your team.",
@@ -978,13 +978,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Joker must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Batman Ninja Lord Joker")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Batman Ninja Lord Joker")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Harley Quinn must be on your team.",
@@ -993,13 +993,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Joker must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Batman Ninja Lord Joker", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Batman Ninja Lord Joker", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Harley Quinn must be on your team.",
@@ -1011,7 +1011,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Red Lantern Hal Jordan" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Bane must be on your team.",
@@ -1020,13 +1020,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Catwoman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Red Lantern Hal Jordan")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Red Lantern Hal Jordan")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Bane must be on your team.",
@@ -1035,13 +1035,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Catwoman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Red Lantern Hal Jordan", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Red Lantern Hal Jordan", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Bane must be on your team.",
@@ -1053,7 +1053,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Bounty Hunter Lobo" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Flash must be on your team.",
@@ -1062,13 +1062,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Green Lantern must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Bounty Hunter Lobo")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Bounty Hunter Lobo")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Flash must be on your team.",
@@ -1077,13 +1077,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Green Lantern must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Bounty Hunter Lobo", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Bounty Hunter Lobo", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Flash must be on your team.",
@@ -1095,7 +1095,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Arkham Killer Croc" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Harley Quinn must be on your team.",
@@ -1104,13 +1104,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Sinestro must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Arkham Killer Croc")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Arkham Killer Croc")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Harley Quinn must be on your team.",
@@ -1119,13 +1119,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Sinestro must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Arkham Killer Croc", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Arkham Killer Croc", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Harley Quinn must be on your team.",
@@ -1137,7 +1137,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Killer Frost" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Joker must be on your team.",
@@ -1146,13 +1146,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Superman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Killer Frost")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Killer Frost")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Joker must be on your team.",
@@ -1161,13 +1161,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Superman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Killer Frost", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Killer Frost", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Joker must be on your team.",
@@ -1179,7 +1179,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Kahndaq Black Adam" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Sinestro must be on your team.",
@@ -1188,13 +1188,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Catwoman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Kahndaq Black Adam")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Kahndaq Black Adam")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Sinestro must be on your team.",
@@ -1203,13 +1203,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Catwoman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Kahndaq Black Adam", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Kahndaq Black Adam", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Sinestro must be on your team.",
@@ -1221,7 +1221,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Suicide Squad Deadshot" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 SILVER_ONLY,
@@ -1230,13 +1230,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "No Requirements."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Silver Booster Pack"),
-                CharacterChallengeReward(3, "Gear Locker"),
-                CharacterChallengeReward(4, "Gold Booster Pack"),
-                CharacterChallengeReward(5, "Suicide Squad Deadshot")
+                ChallengeModeReward(2, "Silver Booster Pack"),
+                ChallengeModeReward(3, "Gear Locker"),
+                ChallengeModeReward(4, "Gold Booster Pack"),
+                ChallengeModeReward(5, "Suicide Squad Deadshot")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Deathstroke must be on your team.",
@@ -1245,13 +1245,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Superman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Silver Booster Pack"),
-                CharacterChallengeReward(3, "Gear Locker"),
-                CharacterChallengeReward(4, "Gold Booster Pack"),
-                CharacterChallengeReward(5, "Suicide Squad Deadshot", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Silver Booster Pack"),
+                ChallengeModeReward(3, "Gear Locker"),
+                ChallengeModeReward(4, "Gold Booster Pack"),
+                ChallengeModeReward(5, "Suicide Squad Deadshot", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Deathstroke must be on your team.",
@@ -1263,7 +1263,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Rebirth Jessica Cruz" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Flash must be on your team.",
@@ -1272,13 +1272,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Superman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Rebirth Jessica Cruz")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Rebirth Jessica Cruz")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Flash must be on your team.",
@@ -1287,13 +1287,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Superman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Rebirth Jessica Cruz", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Rebirth Jessica Cruz", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Flash must be on your team.",
@@ -1305,7 +1305,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Suicide Squad Harley Quinn" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Black Adam must be on your team.",
@@ -1314,13 +1314,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Raven must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Silver Booster Pack"),
-                CharacterChallengeReward(3, "Gear Locker"),
-                CharacterChallengeReward(4, "Gold Booster Pack"),
-                CharacterChallengeReward(5, "Suicide Squad Harley Quinn")
+                ChallengeModeReward(2, "Silver Booster Pack"),
+                ChallengeModeReward(3, "Gear Locker"),
+                ChallengeModeReward(4, "Gold Booster Pack"),
+                ChallengeModeReward(5, "Suicide Squad Harley Quinn")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Black Adam must be on your team.",
@@ -1329,13 +1329,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Raven must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Silver Booster Pack"),
-                CharacterChallengeReward(3, "Gear Locker"),
-                CharacterChallengeReward(4, "Gold Booster Pack"),
-                CharacterChallengeReward(5, "Suicide Squad Harley Quinn", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Silver Booster Pack"),
+                ChallengeModeReward(3, "Gear Locker"),
+                ChallengeModeReward(4, "Gold Booster Pack"),
+                ChallengeModeReward(5, "Suicide Squad Harley Quinn", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Black Adam must be on your team.",
@@ -1347,7 +1347,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Dawn of Justice Superman" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Zod must be on your team.",
@@ -1356,13 +1356,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Doomsday must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Dawn of Justice Superman")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Dawn of Justice Superman")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Zod must be on your team.",
@@ -1371,13 +1371,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Doomsday must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Dawn of Justice Superman", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Dawn of Justice Superman", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Zod must be on your team.",
@@ -1389,7 +1389,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Animated Batman Beyond" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Harley Quinn must be on your team.",
@@ -1398,13 +1398,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Joker must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Animated Batman Beyond")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Animated Batman Beyond")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Harley Quinn must be on your team.",
@@ -1413,13 +1413,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Joker must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Animated Batman Beyond", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Animated Batman Beyond", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Harley Quinn must be on your team.",
@@ -1431,7 +1431,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Raven" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Wonder Woman must be on your team.",
@@ -1440,13 +1440,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Flash must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Raven")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Raven")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Wonder Woman must be on your team.",
@@ -1455,13 +1455,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Flash must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Raven", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Raven", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Wonder Woman must be on your team.",
@@ -1473,7 +1473,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Earth 2 Solomon Grundy" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Wonder Woman must be on your team.",
@@ -1482,13 +1482,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Sinestro must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Earth 2 Solomon Grundy")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Earth 2 Solomon Grundy")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Wonder Woman must be on your team.",
@@ -1497,13 +1497,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Sinestro must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Earth 2 Solomon Grundy", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Earth 2 Solomon Grundy", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Wonder Woman must be on your team.",
@@ -1515,7 +1515,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Static" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Flash must be on your team.",
@@ -1524,13 +1524,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Green Lantern must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Static")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Static")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Flash must be on your team.",
@@ -1539,13 +1539,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Green Lantern must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Static", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Static", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Flash must be on your team.",
@@ -1557,7 +1557,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Flashpoint Batman" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Catwoman must be on your team.",
@@ -1566,13 +1566,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Joker must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Flashpoint Batman")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Flashpoint Batman")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Catwoman must be on your team.",
@@ -1581,13 +1581,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Joker must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Flashpoint Batman", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Flashpoint Batman", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Catwoman must be on your team.",
@@ -1599,7 +1599,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "John Stewart Green Lantern" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 SILVER_ONLY,
@@ -1608,13 +1608,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Doomsday must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "John Stewart Green Lantern")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "John Stewart Green Lantern")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 SILVER_ONLY,
@@ -1623,13 +1623,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Doomsday must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "John Stewart Green Lantern", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "John Stewart Green Lantern", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 SILVER_ONLY,
@@ -1641,7 +1641,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Earth 2 The Flash" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Cyborg must be on your team.",
@@ -1650,13 +1650,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Hawkgirl must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Earth 2 The Flash")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Earth 2 The Flash")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Cyborg must be on your team.",
@@ -1665,13 +1665,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Hawkgirl must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Earth 2 The Flash", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Earth 2 The Flash", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Cyborg must be on your team.",
@@ -1683,7 +1683,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Apokolips Darkseid" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Bane must be on your team.",
@@ -1692,13 +1692,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Wonder Woman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Apokolips Darkseid")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Apokolips Darkseid")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Bane must be on your team.",
@@ -1707,13 +1707,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Wonder Woman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Apokolips Darkseid", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Apokolips Darkseid", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Bane must be on your team.",
@@ -1725,7 +1725,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Arkham Knight Catwoman" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Green Lantern must be on your team.",
@@ -1734,13 +1734,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Joker must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Arkham Knight Catwoman")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Arkham Knight Catwoman")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Green Lantern must be on your team.",
@@ -1749,13 +1749,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Joker must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Arkham Knight Catwoman", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Arkham Knight Catwoman", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Green Lantern must be on your team.",
@@ -1767,7 +1767,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Blackest Night Martian Manhunter" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 SILVER_ONLY,
@@ -1776,13 +1776,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Lex Luthor must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Blackest Night Martian Manhunter")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Blackest Night Martian Manhunter")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 SILVER_ONLY,
@@ -1791,13 +1791,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Lex Luthor must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Blackest Night Martian Manhunter", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Blackest Night Martian Manhunter", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 SILVER_ONLY,
@@ -1809,7 +1809,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Arkham Origins The Joker" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Cyborg must be on your team.",
@@ -1818,13 +1818,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Wonder Woman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Arkham Origins The Joker")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Arkham Origins The Joker")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Cyborg must be on your team.",
@@ -1833,13 +1833,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Wonder Woman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Arkham Origins The Joker", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Arkham Origins The Joker", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Cyborg must be on your team.",
@@ -1851,7 +1851,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Rebirth Green Arrow" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Cyborg must be on your team.",
@@ -1860,13 +1860,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Killer Frost must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Rebirth Green Arrow")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Rebirth Green Arrow")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Cyborg must be on your team.",
@@ -1875,13 +1875,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Killer Frost must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Rebirth Green Arrow", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Rebirth Green Arrow", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Cyborg must be on your team.",
@@ -1893,7 +1893,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Teen Titans Raven" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Killer Frost must be on your team.",
@@ -1902,13 +1902,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Hawkgirl must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Teen Titans Raven")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Teen Titans Raven")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Killer Frost must be on your team.",
@@ -1917,13 +1917,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Hawkgirl must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Teen Titans Raven", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Teen Titans Raven", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Killer Frost must be on your team.",
@@ -1935,7 +1935,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "New 52 Wonder Woman" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Deathstroke must be on your team.",
@@ -1944,13 +1944,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Lobo must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "New 52 Wonder Woman")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "New 52 Wonder Woman")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Deathstroke must be on your team.",
@@ -1959,13 +1959,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Lobo must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "New 52 Wonder Woman", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "New 52 Wonder Woman", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Deathstroke must be on your team.",
@@ -1977,7 +1977,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Suicide Squad The Joker" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Wonder Woman must be on your team.",
@@ -1986,13 +1986,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Batman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Silver Booster Pack"),
-                CharacterChallengeReward(3, "Gear Locker"),
-                CharacterChallengeReward(4, "Gold Booster Pack"),
-                CharacterChallengeReward(5, "Suicide Squad The Joker")
+                ChallengeModeReward(2, "Silver Booster Pack"),
+                ChallengeModeReward(3, "Gear Locker"),
+                ChallengeModeReward(4, "Gold Booster Pack"),
+                ChallengeModeReward(5, "Suicide Squad The Joker")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Wonder Woman must be on your team.",
@@ -2001,13 +2001,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Batman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Suicide Squad The Joker", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Suicide Squad The Joker", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Wonder Woman must be on your team.",
@@ -2019,7 +2019,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Ame-Comi Catwoman" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Bane must be on your team.",
@@ -2028,13 +2028,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Killer Frost must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Ame-Comi Catwoman")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Ame-Comi Catwoman")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Bane must be on your team.",
@@ -2043,13 +2043,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Killer Frost must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Ame-Comi Catwoman", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Ame-Comi Catwoman", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Bane must be on your team.",
@@ -2061,7 +2061,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Arkham Knight Harley Quinn" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Sinestro must be on your team.",
@@ -2070,13 +2070,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Batman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Arkham Knight Harley Quinn")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Arkham Knight Harley Quinn")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Sinestro must be on your team.",
@@ -2085,13 +2085,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Batman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Arkham Knight Harley Quinn", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Arkham Knight Harley Quinn", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Sinestro must be on your team.",
@@ -2103,7 +2103,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Arkham Origins Bane" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Deathstroke must be on your team.",
@@ -2112,13 +2112,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Sinestro must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Arkham Origins Bane")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Arkham Origins Bane")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Deathstroke must be on your team.",
@@ -2127,13 +2127,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Sinestro must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Arkham Origins Bane", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Arkham Origins Bane", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Deathstroke must be on your team.",
@@ -2145,7 +2145,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Batman Ninja Batman" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Catwoman must be on your team.",
@@ -2154,13 +2154,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Batman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Batman Ninja Batman")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Batman Ninja Batman")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Catwoman must be on your team.",
@@ -2169,13 +2169,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Batman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Batman Ninja Batman", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Batman Ninja Batman", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Catwoman must be on your team.",
@@ -2187,7 +2187,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Rebirth Raven" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Black Adam must be on your team.",
@@ -2196,13 +2196,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Lex Luthor must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Rebirth Raven")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Rebirth Raven")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Black Adam must be on your team.",
@@ -2211,13 +2211,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Lex Luthor must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Rebirth Raven", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Rebirth Raven", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Black Adam must be on your team.",
@@ -2229,7 +2229,7 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
         )
     ),
     "Klassic Scorpion" to mapOf(
-        CharacterChallengeDifficulty.STANDARD to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.STANDARD to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Nightwing must be on your team.",
@@ -2238,13 +2238,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Aquaman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Klassic Scorpion")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Klassic Scorpion")
             )
         ),
-        CharacterChallengeDifficulty.EXPERT to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.EXPERT to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Nightwing must be on your team.",
@@ -2253,13 +2253,13 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
                 "Aquaman must be on your team."
             ),
             rewards = listOf(
-                CharacterChallengeReward(2, "Bronze Booster Pack"),
-                CharacterChallengeReward(3, "+15,000 POWER CREDITS"),
-                CharacterChallengeReward(4, "Silver Booster Pack"),
-                CharacterChallengeReward(5, "Klassic Scorpion", "1 UNCOMMON GEAR")
+                ChallengeModeReward(2, "Bronze Booster Pack"),
+                ChallengeModeReward(3, "+15,000 POWER CREDITS"),
+                ChallengeModeReward(4, "Silver Booster Pack"),
+                ChallengeModeReward(5, "Klassic Scorpion", "1 UNCOMMON GEAR")
             )
         ),
-        CharacterChallengeDifficulty.NIGHTMARE to CharacterChallengeDifficultyDetails(
+        ChallengeModeDifficulty.NIGHTMARE to ChallengeModeDifficultyDetails(
             requirements = listOf(
                 BRONZE_ONLY,
                 "Nightwing must be on your team.",
@@ -2277,8 +2277,8 @@ val characterChallengeDetails: Map<String, Map<CharacterChallengeDifficulty, Cha
 // Nightmare rule, for every character: rewards 2-4 are copied from their other difficulty,
 // and reward 5 is ALWAYS the character plus their signature gear (from challengeSchedule).
 // So for Nightmare you only type the five challenges and leave rewards empty.
-fun characterChallengeDetailsFor(character: CharacterCard): List<Pair<CharacterChallengeDifficulty, CharacterChallengeDifficultyDetails>> {
-    val entered = characterChallengeDetails[character.displayName()]
+fun challengeModeDetailsFor(character: CharacterCard): List<Pair<ChallengeModeDifficulty, ChallengeModeDifficultyDetails>> {
+    val entered = challengeModeDetails[character.displayName()]
         ?.entries
         ?.filter { it.value.requirements.isNotEmpty() || it.value.rewards.isNotEmpty() }
         ?.sortedBy { it.key.ordinal }
@@ -2286,9 +2286,9 @@ fun characterChallengeDetailsFor(character: CharacterCard): List<Pair<CharacterC
         ?: return emptyList()
 
     return entered.map { (difficulty, details) ->
-        if (difficulty == CharacterChallengeDifficulty.NIGHTMARE) {
+        if (difficulty == ChallengeModeDifficulty.NIGHTMARE) {
             val sharedRewards = entered
-                .firstOrNull { it.first != CharacterChallengeDifficulty.NIGHTMARE && it.second.rewards.isNotEmpty() }
+                .firstOrNull { it.first != ChallengeModeDifficulty.NIGHTMARE && it.second.rewards.isNotEmpty() }
                 ?.second
                 ?.rewards
                 ?.filter { it.milestone != 5 }
@@ -2296,7 +2296,7 @@ fun characterChallengeDetailsFor(character: CharacterCard): List<Pair<CharacterC
 
             difficulty to details.copy(
                 rewards = sharedRewards +
-                        CharacterChallengeReward(5, character.displayName(), gearFromSchedule = true)
+                        ChallengeModeReward(5, character.displayName(), gearFromSchedule = true)
             )
         } else {
             difficulty to details

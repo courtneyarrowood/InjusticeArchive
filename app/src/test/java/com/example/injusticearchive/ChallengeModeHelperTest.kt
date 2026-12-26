@@ -13,7 +13,7 @@ import org.junit.Test
  * Other expected dates are derived from the supplied 53-week schedule.
  * Add further independently confirmed in-game dates as regression tests.
  */
-class ChallengeHelperTest {
+class ChallengeModeHelperTest {
 
     private val anchor = LocalDateTime.of(2026, 12, 17, 12, 0)
 
