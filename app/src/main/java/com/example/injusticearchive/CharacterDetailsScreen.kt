@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Locale
+import androidx.compose.runtime.DisposableEffect
 
 // Formats an XP number with comma separators, e.g. 20226 -> "20,226".
 private fun formatXP(value: Int): String = String.format(Locale.US, "%,d", value)
@@ -97,6 +98,104 @@ fun CharacterDetailsScreen(character: CharacterCard, onBack: () -> Unit) {
                 0
             )
         )
+    }
+
+    var cloudLoaded by remember(characterKey) {
+        mutableStateOf(false)
+    }
+
+    var cloudStatus by remember(characterKey) {
+        mutableStateOf("Loading character progression...")
+    }
+
+    val canEditProgress = false
+
+    var isSavingOwned by remember(characterKey) {
+        mutableStateOf(false)
+    }
+
+    var isSavingLevel by remember(characterKey) {
+        mutableStateOf(false)
+    }
+
+    var isSavingElite by remember(characterKey) {
+        mutableStateOf(false)
+    }
+
+    val canEditElite = cloudLoaded && isOwned &&
+            !isSavingOwned && !isSavingLevel && !isSavingElite
+
+    fun saveElite(requestedElite: String? = null) {
+
+        if (!canEditElite) return
+
+        isSavingElite = true
+
+        val task = if (requestedElite == null) {
+            CharacterCollectionCloudRepository
+                .promoteCharacter(character)
+        } else {
+            CharacterCollectionCloudRepository
+                .updateElite(character, requestedElite)
+        }
+
+        task.addOnSuccessListener {
+
+            android.util.Log.d(
+                "CharacterCollection",
+                "SUCCESS: Elite rank saved to Firebase"
+            )
+
+            isSavingElite = false
+
+        }.addOnFailureListener { error ->
+
+            isSavingElite = false
+
+            android.widget.Toast.makeText(
+                context,
+                error.message ?: "Unable to save elite rank.",
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    DisposableEffect(characterKey) {
+
+        val listener = CharacterCollectionCloudRepository
+            .observeProgress(
+                character = character,
+
+                onProgress = { progress ->
+
+                    isOwned = progress.owned
+                    selectedLevel = progress.level
+                    selectedElite = progress.elite
+                    breakthroughCount = progress.breakthroughs
+
+                    cloudLoaded = true
+                    isSavingOwned = false
+
+                    android.util.Log.d(
+                        "CharacterCollection",
+                        "SUCCESS: ${character.displayName()} synchronized"
+                    )
+                },
+
+                onError = { error ->
+                    cloudLoaded = false
+                    cloudStatus = error
+
+                    android.util.Log.e(
+                        "CharacterCollection",
+                        error
+                    )
+                }
+            )
+
+        onDispose {
+            listener?.remove()
+        }
     }
 
     var breakthroughMenuExpanded by remember {
@@ -157,6 +256,28 @@ fun CharacterDetailsScreen(character: CharacterCard, onBack: () -> Unit) {
         listOf(Color(0xFFFFA726), Color(0xFFFF7043))
     )
     val cornerRadius = 12.dp
+
+    if (!cloudLoaded) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(screenBackground),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = cloudStatus,
+                color = Color.White
+            )
+
+            Button(onClick = onBack) {
+                Text("Back")
+            }
+        }
+
+        return
+    }
+
 
     Scaffold(containerColor = screenBackground) { innerPadding ->
         Column(
@@ -230,7 +351,7 @@ fun CharacterDetailsScreen(character: CharacterCard, onBack: () -> Unit) {
                             ) {
                                 Column(
                                     modifier = Modifier.clickable(
-                                        enabled = isOwned && selectedLevel < 60
+                                        enabled = canEditProgress && isOwned && selectedLevel < 60
                                     ) {
                                         xpInputText = currentXP.toString()
                                         xpEditDialogOpen = true
@@ -256,7 +377,10 @@ fun CharacterDetailsScreen(character: CharacterCard, onBack: () -> Unit) {
 
                                 Column(
                                     horizontalAlignment = Alignment.End,
-                                    modifier = Modifier.clickable(enabled = isOwned) {
+                                    modifier = Modifier.clickable(
+                                        enabled = cloudLoaded && isOwned &&
+                                                !isSavingLevel && !isSavingOwned && !isSavingElite
+                                    ) {
                                         levelInputText = selectedLevel.toString()
                                         levelEditDialogOpen = true
                                     }
@@ -268,7 +392,7 @@ fun CharacterDetailsScreen(character: CharacterCard, onBack: () -> Unit) {
                                         fontWeight = FontWeight.SemiBold
                                     )
                                     Text(
-                                        text = "$selectedLevel",
+                                        text = if (isSavingLevel) "Saving..." else "$selectedLevel",
                                         color = if (isOwned) Color.White else Color.LightGray,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 15.sp
@@ -313,54 +437,67 @@ fun CharacterDetailsScreen(character: CharacterCard, onBack: () -> Unit) {
                             ) {
                                 Box {
                                     Column(
-                                        modifier = Modifier.clickable(enabled = isOwned) {
+                                        modifier = Modifier.clickable(
+                                            enabled = canEditElite
+                                        ) {
                                             eliteMenuExpanded = true
                                         }
                                     ) {
                                         Text(
-                                            text = selectedElite.uppercase(),
+                                            text = if (isSavingElite) {
+                                                "Saving..."
+                                            } else {
+                                                selectedElite.uppercase()
+                                            },
                                             color = if (isOwned) Color.White else Color.LightGray,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 13.sp
                                         )
                                     }
+
                                     DropdownMenu(
                                         expanded = eliteMenuExpanded,
-                                        onDismissRequest = { eliteMenuExpanded = false }
+                                        onDismissRequest = {
+                                            eliteMenuExpanded = false
+                                        }
                                     ) {
                                         availableEliteOptions.forEach { elite ->
                                             DropdownMenuItem(
                                                 text = { Text(elite) },
+                                                enabled = canEditElite,
                                                 onClick = {
-                                                    selectedElite = elite
-                                                    preferences.edit()
-                                                        .putString("${characterKey}_elite", elite)
-                                                        .apply()
                                                     eliteMenuExpanded = false
+
+                                                    if (elite != selectedElite) {
+                                                        saveElite(elite)
+                                                    }
                                                 }
                                             )
                                         }
                                     }
                                 }
+
                                 Button(
                                     onClick = {
-                                        nextElite?.let { promoted ->
-                                            selectedElite = promoted
-                                            preferences.edit()
-                                                .putString("${characterKey}_elite", promoted)
-                                                .apply()
-                                        }
+                                        saveElite()
                                     },
-                                    enabled = isOwned && nextElite != null,
+                                    enabled = canEditElite && nextElite != null,
                                     shape = RoundedCornerShape(6.dp),
-                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                    contentPadding = PaddingValues(
+                                        horizontal = 10.dp,
+                                        vertical = 4.dp
+                                    ),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = Color(0xFFD8D3C5),
                                         contentColor = Color.Black
                                     )
                                 ) {
                                     Text(
-                                        text = if (nextElite != null) "PROMOTE" else "MAX",
+                                        text = if (nextElite != null) {
+                                            "PROMOTE"
+                                        } else {
+                                            "MAX"
+                                        },
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -379,7 +516,7 @@ fun CharacterDetailsScreen(character: CharacterCard, onBack: () -> Unit) {
                                     Column(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .clickable(enabled = isOwned && character.tier != Tier.Metal) {
+                                            .clickable(enabled = canEditProgress && isOwned && character.tier != Tier.Metal) {
                                                 breakthroughMenuExpanded = true
                                             }
                                     ) {
@@ -437,12 +574,32 @@ fun CharacterDetailsScreen(character: CharacterCard, onBack: () -> Unit) {
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clickable {
-                                            val newOwnedValue = !isOwned
-                                            isOwned = newOwnedValue
-                                            preferences.edit()
-                                                .putBoolean("${characterKey}_owned", newOwnedValue)
-                                                .apply()
+                                        .clickable(
+                                            enabled = cloudLoaded && !isSavingOwned &&
+                                                    !isSavingLevel && !isSavingElite
+                                        ) {
+
+                                            isSavingOwned = true
+
+                                            CharacterCollectionCloudRepository
+                                                .updateOwned(character, !isOwned)
+                                                .addOnSuccessListener {
+
+                                                    android.util.Log.d(
+                                                        "CharacterCollection",
+                                                        "SUCCESS: Ownership saved to Firebase"
+                                                    )
+                                                }
+                                                .addOnFailureListener { error ->
+
+                                                    isSavingOwned = false
+
+                                                    android.widget.Toast.makeText(
+                                                        context,
+                                                        error.message ?: "Unable to save ownership.",
+                                                        android.widget.Toast.LENGTH_SHORT
+                                                    ).show()
+                                                }
                                         }
                                 ) {
                                     Text(
@@ -452,7 +609,11 @@ fun CharacterDetailsScreen(character: CharacterCard, onBack: () -> Unit) {
                                         fontWeight = FontWeight.SemiBold
                                     )
                                     Text(
-                                        text = if (isOwned) "Yes" else "No",
+                                        text = when {
+                                            isSavingOwned -> "Saving..."
+                                            isOwned -> "Yes"
+                                            else -> "No"
+                                        },
                                         color = Color.White,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 12.sp
@@ -641,14 +802,18 @@ fun CharacterDetailsScreen(character: CharacterCard, onBack: () -> Unit) {
     }
 
     // ---- Level edit dialog ----
+    // ---- Level edit dialog ----
     if (levelEditDialogOpen) {
         AlertDialog(
-            onDismissRequest = { levelEditDialogOpen = false },
+            onDismissRequest = {
+                levelEditDialogOpen = false
+            },
             title = { Text("Set Level") },
             text = {
                 Column {
                     Text("Enter a level between 1 and $maxLevel")
                     Spacer(modifier = Modifier.height(8.dp))
+
                     OutlinedTextField(
                         value = levelInputText,
                         onValueChange = { newValue ->
@@ -656,52 +821,66 @@ fun CharacterDetailsScreen(character: CharacterCard, onBack: () -> Unit) {
                                 levelInputText = newValue
                             }
                         },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number
+                        ),
                         singleLine = true
                     )
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
-                    val parsed = levelInputText.toIntOrNull()
-                    if (parsed != null) {
-                        val clamped = parsed.coerceIn(1, maxLevel)
-                        selectedLevel = clamped
-                        preferences.edit()
-                            .putInt("${characterKey}_level", clamped)
-                            .apply()
+                TextButton(
+                    enabled = cloudLoaded && isOwned &&
+                            !isSavingLevel && !isSavingOwned && !isSavingElite,
+                    onClick = {
 
-                        val nowUnlocked = character.tier == Tier.Metal ||
-                                (clamped >= 50 && breakthroughCount >= 3)
-                        val selectedEliteIndex = eliteOptions.indexOf(selectedElite)
-                        if (!nowUnlocked && selectedEliteIndex > 7) {
-                            val correctedElite = eliteOptions[7]
-                            selectedElite = correctedElite
-                            preferences.edit()
-                                .putString("${characterKey}_elite", correctedElite)
-                                .apply()
-                        }
+                        val parsed = levelInputText.toIntOrNull()
 
-                        // currentXP never resets on Level change (it's manually
-                        // tracked, not derived) -- but it must stay below the
-                        // new level's XP-to-next-level cap, so clamp only if
-                        // the existing value is now out of range.
-                        val newXpCap = if (clamped >= 60) 500_000 else (levelXPTable[clamped] ?: 500_000)
-                        if (currentXP >= newXpCap) {
-                            val correctedXP = (newXpCap - 1).coerceAtLeast(0)
-                            currentXP = correctedXP
-                            preferences.edit()
-                                .putInt("${characterKey}_currentXP", correctedXP)
-                                .apply()
+                        if (parsed != null) {
+
+                            val newLevel = parsed.coerceIn(1, maxLevel)
+
+                            levelEditDialogOpen = false
+
+                            if (newLevel != selectedLevel) {
+
+                                isSavingLevel = true
+
+                                CharacterCollectionCloudRepository
+                                    .updateLevel(character, newLevel)
+                                    .addOnSuccessListener {
+
+                                        android.util.Log.d(
+                                            "CharacterCollection",
+                                            "SUCCESS: Level saved to Firebase"
+                                        )
+
+                                        isSavingLevel = false
+                                    }
+                                    .addOnFailureListener { error ->
+
+                                        isSavingLevel = false
+
+                                        android.widget.Toast.makeText(
+                                            context,
+                                            error.message
+                                                ?: "Unable to save level.",
+                                            android.widget.Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                            }
                         }
                     }
-                    levelEditDialogOpen = false
-                }) {
+                ) {
                     Text("Save")
                 }
             },
             dismissButton = {
-                TextButton(onClick = { levelEditDialogOpen = false }) {
+                TextButton(
+                    onClick = {
+                        levelEditDialogOpen = false
+                    }
+                ) {
                     Text("Cancel")
                 }
             }
